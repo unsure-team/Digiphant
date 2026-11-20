@@ -15,6 +15,21 @@
 - Avoid unnecessary edits to shared Scenes or Prefabs. Never blindly resolve Unity YAML conflicts.
 - Follow the existing Unity architecture, coding conventions, Input System, and package configuration. Do not upgrade Unity or major packages without approval.
 
+## Task Coordination & Progress
+
+- Use GitHub Issues as the shared task record for new features and bug fixes. Keep ownership and current progress there; keep durable collaboration rules in this file.
+- Before implementation, fetch the latest remote state and inspect the existing code, relevant Issues (including recently closed ones), open and draft PRs, and remote feature/fix branches. Check for completed or overlapping work; do not rely only on the local checkout or branch names.
+- Reuse an existing Issue when it covers the task. Before coding, create or update the shared Issue with one accountable teammate as Assignee, the agreed scope, acceptance criteria, affected files/Scenes/Prefabs, and the working branch. Use the teammate's confirmed GitHub identity; do not guess ownership or reassign another person's task.
+- After recording ownership, re-read the Issue and related work before starting. If another contributor owns the same feature, or scopes overlap, explain the overlap and coordinate a handoff or a clear split before changing the affected area. Work on independent, unclaimed scope may continue.
+- Multiple Codex chats using the same GitHub account must coordinate through the recorded task branch. A matching Assignee alone does not establish that this chat owns active work.
+- Coordinate edits to the same Unity Scene or Prefab explicitly, even when the features are different. Record who is editing that asset and arrange a handoff or separate assets before proceeding.
+- Link the Issue in the feature/fix PR. Push meaningful work-in-progress commits to the task branch and open a draft PR when there is reviewable work, so teammates can see progress before the feature is finished. Keep unfinished work out of `dev` until the existing merge requirements are met.
+- Update the Issue at meaningful milestones, when blocked, and when handing off or stopping work. Record what is done, what remains, blockers, verification results, and branch/PR links. Distinguish implementation, automated verification, manual acceptance, and merge status; do not invent completion percentages from commit counts.
+- Recheck related Issues, PRs, and remote changes before resuming after a break or expanding the task scope. Reuse teammates' completed functionality instead of implementing it again.
+- After merging, update the Issue with the merged commit and any remaining manual acceptance. Close it only when its acceptance criteria are met; keep unverified requirements visible rather than treating a merge as proof of completion.
+- If GitHub access or fetching fails, report which coordination information is unavailable. Do not claim that no one else is working on a task; obtain ownership confirmation before starting work whose scope cannot be checked.
+- Each teammate must pull the current `dev` guidance and ensure their Codex can access the repository's Issues and PRs. `AGENTS.md` does not synchronize separate Codex chats, expose teammates' unpushed local work, or create background monitoring. Periodic reports or notifications require a separately configured mechanism.
+
 ## Testing Instructions
 
 - Test every feature before marking it complete. Writing code alone is not sufficient.
