@@ -1,0 +1,1 @@
+Create team materials in this folder using Unity, then assign them to the elephant in the team scene or a prefab variant. The original Assets/Elephant model, materials and textures are included in Git (large files use Git LFS). Preserve that baseline and commit your custom material, its Unity-generated .meta file, any custom textures, and the scene or prefab assignment.

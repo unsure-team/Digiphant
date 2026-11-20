@@ -169,3 +169,7 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# Preserve the supplied Elephant snapshot byte-for-byte on every platform.
+# Existing LFS filters still apply to its model and texture files.
+Assets/Elephant/**     -text
