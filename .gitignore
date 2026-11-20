@@ -1,6 +1,6 @@
 # Unity .gitignore Template
 # Source: https://github.com/github/gitignore/blob/main/Unity.gitignore
-# Last synced: 2026-07-02
+# Template base: 2026-07-02; project rules updated: 2026-11-19
 # License: CC0-1.0
 #
 # This template is maintained from the github/gitignore repository
@@ -29,7 +29,7 @@
 
 # MemoryCaptures can get excessive in size.
 # They also could contain extremely sensitive data
-/[Mm]emoryCaptures/
+/[Mm]emory[Cc]aptures/
 
 # Recordings can get excessive in size
 /[Rr]ecordings/
@@ -66,6 +66,7 @@ ExportedObj/
 *.mdb
 *.opendb
 *.VC.db
+.vsconfig
 
 # Unity3D generated meta files
 *.pidb.meta
@@ -76,11 +77,16 @@ ExportedObj/
 sysinfo.txt
 
 # Mono auto generated files
+.dirstamp
 mono_crash.*
+tmpinst-dir.stamp
 
 # Builds
+/*_BackUpThisFolder_ButDontShipItWithYourGame/
+/*_BurstDebugInformation_DoNotShip/
 *.apk
 *.aab
+*.obb
 *.unitypackage
 *.unitypackage.meta
 *.app
@@ -88,27 +94,62 @@ mono_crash.*
 # Crashlytics generated file
 crashlytics-build.properties
 
-# TestRunner generated files
-InitTestScene*.unity*
+# Unity Crash Recovery generated files
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
 
 # Addressables default ignores, before user customizations
-/ServerData
-/[Aa]ssets/StreamingAssets/aa*
-/[Aa]ssets/AddressableAssetsData/link.xml*
-/[Aa]ssets/Addressables_Temp*
+/ServerData/
+/[Aa]ssets/StreamingAssets/aa/
+/[Aa]ssets/StreamingAssets/aa.meta
+/[Aa]ssets/AddressableAssetsData/link.xml
+/[Aa]ssets/AddressableAssetsData/link.xml.meta
+/[Aa]ssets/Addressables_Temp/
+/[Aa]ssets/Addressables_Temp.meta
 # By default, Addressables content builds will generate addressables_content_state.bin
 # files in platform-specific subfolders, for example:
 # /Assets/AddressableAssetsData/OSX/addressables_content_state.bin
-/[Aa]ssets/AddressableAssetsData/*/*.bin*
+/[Aa]ssets/AddressableAssetsData/*/addressables_content_state.bin
+/[Aa]ssets/AddressableAssetsData/*/addressables_content_state.bin.meta
+
+# External Dependency Manager for Unity generated local Maven repository
+/[Aa]ssets/GeneratedLocalRepo/
+/[Aa]ssets/GeneratedLocalRepo.meta
+
+# Android Gradle generated files
+/[Aa]ssets/Plugins/Android/**/*.gradle.backup*
+/[Aa]ssets/Plugins/Android/**/local.properties
+
+# Test Framework generated files
+/[Aa]ssets/Resources/PerformanceTestRunInfo.json
+/[Aa]ssets/Resources/PerformanceTestRunInfo.json.meta
+/[Aa]ssets/Resources/PerformanceTestRunSettings.json
+/[Aa]ssets/Resources/PerformanceTestRunSettings.json.meta
+/[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity
+/[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity.meta
 
 # Visual Scripting auto-generated files
 /[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db
 /[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db.meta
-/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers/
 /[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
 
-# Auto-generated scenes by play mode tests
-/[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+# UI Toolkit generated schema
+/UIElementsSchema/
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# macOS and Windows filesystem metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Local Python environments and bytecode (MediaPipe tracking)
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local instructor checkout used to install MediaPipe; shared Unity assets are tracked
+/DigiPhantStarter/

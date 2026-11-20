@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/kommanderpi/studentstarter.git",
+  "commit": "4e6dab5271c618d1c0bfb2022c41c0d37cd8d69f",
+  "directory": "DigiPhantStarter",
+  "asset_manifest_sha256": "c94a68c883bb80af3f9eb0597679830fb0f08a9233874b198d77bbb621cf3341",
+  "requirements_sha256": "b24be9be5016ffb4994219ad4244c038e26d31102ede6837dbf69b60da0b4427",
+  "python_versions": ["3.12", "3.14"],
+  "python_packages": {
+    "mediapipe": "0.10.35",
+    "opencv-contrib-python": "4.14.0.94"
+  },
+  "model": {
+    "path": "Tracking/pose_landmarker_full.task",
+    "sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad"
+  },
+  "import_directories": ["Elephant", "DigiPhant", "SavannahCourse"]
+}
