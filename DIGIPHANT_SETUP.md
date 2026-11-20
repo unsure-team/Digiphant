@@ -133,6 +133,7 @@ On Windows, use `.\DigiPhantStarter\Tracking\.venv\Scripts\python.exe` with the 
 | Check | Result |
 | --- | --- |
 | Pinned source, imported original assets, and model checksum | Passed during setup |
+| Remote Git LFS clone and original-asset hashes | Passed: all 95 Elephant files and the root metadata matched the pinned source; team scene and backup matched the working project |
 | Bootstrap restoration and safety fixtures | Passed: fresh restore, repeat-run preservation, adapted tracked files, conflict/incomplete/dirty-source refusal, verify-only, LF checkout, and open-Unity import refusal; actual Windows execution not tested |
 | Python imports and `pip check` | Passed on the local environment listed above |
 | Supplied Python unit tests | 11 passed: signal extraction, performer assignment, UDP preview, and synthetic MP4 encoding/readback |
