@@ -308,6 +308,86 @@ public static class ForestElephantMotorValidation
         motor.Respawn();
         Check(motor.Speed == 0f && motor.YawRate == 0f, "Respawn did not reset motion");
 
+        // Obstacles: holding W keeps the elephant going, sliding along walls and steering round what is straight ahead.
+        GameObject Obstacle(PrimitiveType type, Vector3 localPosition, Vector3 scale, float yaw)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = "Validation Obstacle";
+            go.transform.SetPositionAndRotation(motor.transform.TransformPoint(localPosition),
+                motor.transform.rotation * Quaternion.Euler(0f, yaw, 0f));
+            go.transform.localScale = scale;
+            Physics.SyncTransforms();
+            return go;
+        }
+        (float progress, float lateral, float stalled) HoldForward(float seconds)
+        {
+            Vector3 origin = motor.transform.position;
+            Vector3 ahead = motor.transform.forward, side = motor.transform.right;
+            float stalled = 0f;
+            for (int i = 0; i < Frames(seconds); i++)
+            {
+                Step(0f, 1f);
+                if (i > Frames(1f) && motor.Velocity.magnitude < 0.2f) stalled += Dt;
+            }
+            Vector3 moved = motor.transform.position - origin;
+            return (Vector3.Dot(moved, ahead), Vector3.Dot(moved, side), stalled);
+        }
+        void Restart()
+        {
+            motor.Respawn();
+            Step(0f, 0f, frames: Frames(0.5f));
+        }
+
+        // No obstacle: no steering of its own.
+        Restart();
+        float heading0 = motor.transform.eulerAngles.y;
+        var open = HoldForward(3f);
+        Check(Mathf.Abs(Mathf.DeltaAngle(heading0, motor.transform.eulerAngles.y)) < 0.5f && !motor.AvoidingObstacle,
+            "Elephant steered by itself with nothing in the way");
+
+        // A wall across the path at 35 degrees: it slides along and keeps going.
+        Restart();
+        var slantedWall = Obstacle(PrimitiveType.Cube, new Vector3(0f, 2f, 4.5f), new Vector3(30f, 4f, 0.5f), 35f);
+        var slanted = HoldForward(8f);
+        UnityEngine.Object.DestroyImmediate(slantedWall);
+        Check(slanted.stalled < 0.5f, $"Stalled {slanted.stalled:F1} s against a slanted wall");
+        Check(new Vector2(slanted.progress, slanted.lateral).magnitude > motor.walkSpeed * 8f * 0.75f,
+            $"Only covered {new Vector2(slanted.progress, slanted.lateral).magnitude:F1} m in 8 s along a slanted wall");
+
+        // A wall straight across, 6 m wide: it turns, goes round the end and comes out beyond it.
+        Restart();
+        var wallAhead = Obstacle(PrimitiveType.Cube, new Vector3(0f, 2f, 4.5f), new Vector3(6f, 4f, 0.5f), 0f);
+        var straight = HoldForward(14f);
+        UnityEngine.Object.DestroyImmediate(wallAhead);
+        Check(straight.progress > 7f, $"Did not get past a wall straight ahead (progress {straight.progress:F1} m)");
+        Check(straight.stalled < 1.5f, $"Stalled {straight.stalled:F1} s at a wall straight ahead");
+
+        // A tree trunk dead ahead: it goes round and carries on roughly the same way.
+        Restart();
+        var trunk = Obstacle(PrimitiveType.Cylinder, new Vector3(0f, 3f, 4f), new Vector3(0.8f, 3f, 0.8f), 0f);
+        var treeRun = HoldForward(8f);
+        UnityEngine.Object.DestroyImmediate(trunk);
+        Check(treeRun.progress > 7f && Mathf.Abs(treeRun.lateral) < 4f, $"Tree trunk: progress {treeRun.progress:F1} m, sideways {treeRun.lateral:F1} m");
+        Check(treeRun.stalled < 0.5f, $"Stalled {treeRun.stalled:F1} s at a tree trunk");
+
+        // Steering hard the other way overrides the help.
+        Restart();
+        var wall2 = Obstacle(PrimitiveType.Cube, new Vector3(0f, 2f, 3.5f), new Vector3(30f, 4f, 0.5f), 35f);
+        for (int i = 0; i < Frames(3f); i++) { Step(-1f, 1f); Check(motor.ObstacleTurnRate <= 0.5f, "Obstacle steering fought the player's steering"); }
+        UnityEngine.Object.DestroyImmediate(wall2);
+
+        // With the feature off, a wall straight ahead stops the elephant as before.
+        Restart();
+        motor.slideAroundObstacles = false;
+        var wall3 = Obstacle(PrimitiveType.Cube, new Vector3(0f, 2f, 4.5f), new Vector3(6f, 4f, 0.5f), 0f);
+        var off = HoldForward(6f);
+        UnityEngine.Object.DestroyImmediate(wall3);
+        motor.slideAroundObstacles = true;
+        Check(off.progress < 4f, $"With sliding off the elephant still got through ({off.progress:F1} m)");
+        log.AppendLine($"obstacles: open {open.progress:F1} m straight; slanted wall {new Vector2(slanted.progress, slanted.lateral).magnitude:F1} m in 8 s; " +
+                       $"wall ahead past by {straight.progress:F1} m (stalled {straight.stalled:F1} s); trunk {treeRun.progress:F1} m ahead, {treeRun.lateral:F1} m aside; off: stopped at {off.progress:F1} m");
+        motor.Respawn();
+
         // Camera: follows only while walking forward, frames actions, zooms with the wheel.
         var cam = UnityEngine.Object.FindAnyObjectByType<ForestElephantCamera>();
         Check(cam && cam.target, "No ForestElephantCamera with a target in " + scenePath);

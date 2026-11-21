@@ -89,6 +89,16 @@ public sealed class ForestElephantMotor : MonoBehaviour
     [Tooltip("Lean into the turn at full run, in degrees.")]
     [Range(0f, 20f)] public float maxBodyLean = 6f;
 
+    [Header("Obstacles")]
+    [Tooltip("Keep going when brushing rocks and trees: slide along them and steer gently around what is straight ahead.")]
+    public bool slideAroundObstacles = true;
+    [Tooltip("How far ahead of the body (metres) obstacles start to steer the elephant. Grows a little with speed.")]
+    [Min(0f)] public float obstacleLookAhead = 1.2f;
+    [Tooltip("Fastest the elephant turns by itself to get around an obstacle, in degrees per second.")]
+    [Min(0f)] public float obstacleTurnSpeed = 70f;
+    [Tooltip("Below this fraction of its speed actually covered, the elephant counts as stuck and its speed drops to match.")]
+    [Range(0f, 1f)] public float stuckSpeedRatio = 0.3f;
+
     [Header("Jump")]
     [Min(0.1f)] public float jumpHeight = 1.2f;
     public float gravity = -20f;
@@ -127,6 +137,10 @@ public sealed class ForestElephantMotor : MonoBehaviour
     /// <summary>Number of bones driven by the eat clip while moving (neck and everything below it).</summary>
     public int UpperBodyBoneCount { get; private set; }
     public int JumpCount { get; private set; }
+    /// <summary>Turn rate (degrees per second) the elephant adds by itself to get around an obstacle.</summary>
+    public float ObstacleTurnRate => obstacleTurnRate;
+    /// <summary>True while an obstacle ahead is steering the elephant.</summary>
+    public bool AvoidingObstacle { get; private set; }
     public int RespawnCount { get; private set; }
     public float PeakJumpHeight { get; private set; }
     public bool AnimationActive => animationGraph.IsValid();
@@ -178,6 +192,13 @@ public sealed class ForestElephantMotor : MonoBehaviour
     private AnimationLayerMixerPlayable layerMixer;
     private AnimationClipPlayable upperEatPlayable;
     private bool wasHoldingMove;
+    private float obstacleTurnRate;
+    private float obstacleSide;
+    private float obstacleSideUntil;
+    private float obstacleClock;
+    private bool hasIntendedHeading;
+    private float intendedHeading;
+    private readonly RaycastHit[] obstacleHits = new RaycastHit[16];
     private Vector3 motionLocalPosition;
     private Quaternion motionLocalRotation;
     private RuntimeAnimatorController originalAnimatorController;
@@ -321,8 +342,11 @@ public sealed class ForestElephantMotor : MonoBehaviour
         float maxTurn = CurrentMaxTurn();
         if (!grounded) maxTurn *= airTurnFactor;
         yawRate = Mathf.MoveTowards(yawRate, steer * maxTurn, turnAcceleration * dt);
-        transform.Rotate(0f, yawRate * dt, 0f, Space.World);
-        float targetTurn = Mathf.Clamp(yawRate / Mathf.Max(1f, CurrentMaxTurn()), -1f, 1f);
+        // Obstacle ahead: add a gentle turn toward the side with more room. The player's own steering wins.
+        float obstacleTarget = grounded ? ObstacleSteering(throttle, steer, dt) : 0f;
+        obstacleTurnRate = Mathf.MoveTowards(obstacleTurnRate, obstacleTarget, turnAcceleration * dt);
+        transform.Rotate(0f, (yawRate + obstacleTurnRate) * dt, 0f, Space.World);
+        float targetTurn = Mathf.Clamp((yawRate + obstacleTurnRate) / Mathf.Max(1f, CurrentMaxTurn()), -1f, 1f);
         turnAmount = Mathf.Lerp(turnAmount, targetTurn, Smoothing(turnLeanSeconds, dt));
 
         bool wasGrounded = character.isGrounded && verticalVelocity <= 0f;
@@ -346,11 +370,20 @@ public sealed class ForestElephantMotor : MonoBehaviour
         if (IsGrounded) verticalVelocity = -2f;
         Velocity = (transform.position - before) / dt;
 
-        // Pushing into a rock should not build up hidden speed that bursts out later.
+        // Pushing into a rock should not build up hidden speed that bursts out later. When sliding along an obstacle
+        // the elephant keeps its speed; it only drops to what is actually covered once it is properly stuck.
         if ((flags & CollisionFlags.Sides) != 0)
         {
-            float moved = Vector3.Dot(Velocity, transform.forward) * Mathf.Sign(speed);
-            speed = Mathf.Sign(speed) * Mathf.Min(Mathf.Abs(speed), Mathf.Max(0f, moved));
+            if (slideAroundObstacles)
+            {
+                float covered = new Vector3(Velocity.x, 0f, Velocity.z).magnitude;
+                if (covered < Mathf.Abs(speed) * stuckSpeedRatio) speed = Mathf.Sign(speed) * covered;
+            }
+            else
+            {
+                float moved = Vector3.Dot(Velocity, transform.forward) * Mathf.Sign(speed);
+                speed = Mathf.Sign(speed) * Mathf.Min(Mathf.Abs(speed), Mathf.Max(0f, moved));
+            }
         }
 
         if (trackingJump)
@@ -358,6 +391,81 @@ public sealed class ForestElephantMotor : MonoBehaviour
             PeakJumpHeight = Mathf.Max(PeakJumpHeight, transform.position.y - jumpStartY);
             if (IsGrounded) trackingJump = false;
         }
+    }
+
+    // Sweeps the body forward. If a wall-like collider is near, returns a turn rate that rotates the heading toward
+    // the obstacle's surface on the side that is already closer (or has more room, when hitting it straight on), so
+    // the character controller can slide along it. Things low enough to step over are ignored.
+    private float ObstacleSteering(float throttle, float steer, float dt)
+    {
+        obstacleClock += dt;
+        AvoidingObstacle = false;
+        // Steering or stopping hands control back to the player: forget the course to return to.
+        if (Mathf.Abs(steer) > 0.01f || throttle <= 0.01f) hasIntendedHeading = false;
+        if (!slideAroundObstacles || throttle <= 0.01f || !character) return 0f;
+        Vector3 up = transform.up;
+        Vector3 forward = transform.forward;
+        float radius = character.radius * 0.95f;
+        Vector3 center = transform.TransformPoint(character.center);
+        float half = Mathf.Max(0f, character.height * 0.5f - character.radius);
+        Vector3 top = center + up * half;
+        Vector3 bottom = center - up * half + up * character.stepOffset;
+        if (Vector3.Dot(bottom - top, up) > 0f) bottom = top;
+        float lookAhead = obstacleLookAhead + Mathf.Max(0f, speed) * 0.4f;
+        int count = Physics.CapsuleCastNonAlloc(bottom, top, radius, forward, obstacleHits, lookAhead, ~0, QueryTriggerInteraction.Ignore);
+        float bestDistance = float.MaxValue;
+        Vector3 normal = Vector3.zero;
+        Collider blocker = null;
+        float walkableY = Mathf.Cos(character.slopeLimit * Mathf.Deg2Rad);
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit hit = obstacleHits[i];
+            if (!hit.collider || hit.collider == character || hit.collider.transform.IsChildOf(transform)) continue;
+            Vector3 n = hit.distance > 0f ? hit.normal : -forward; // a cast that starts touching reports no normal
+            if (Vector3.Dot(n, up) >= walkableY) continue; // ground or a ramp it can walk up
+            if (hit.distance < bestDistance) { bestDistance = hit.distance; normal = n; blocker = hit.collider; }
+        }
+        Vector3 flatNormal = blocker ? Vector3.ProjectOnPlane(normal, up) : Vector3.zero;
+        float headOn = flatNormal.sqrMagnitude > 1e-4f ? Mathf.Clamp01(-Vector3.Dot(forward, flatNormal.normalized)) : 0f;
+        if (headOn < 0.05f) return ReturnToCourse(); // clear ahead or only grazing (the controller slides along it)
+        flatNormal.Normalize();
+        if (!hasIntendedHeading && Mathf.Abs(steer) <= 0.01f)
+        {
+            intendedHeading = transform.eulerAngles.y;
+            hasIntendedHeading = true;
+        }
+
+        // Turn toward the surface tangent closest to the current heading. Straight on, go round the side the
+        // contact is not on, and keep that choice for a moment so it does not flip back and forth.
+        Vector3 tangent = Vector3.Cross(up, flatNormal);
+        float along = Vector3.Dot(forward, tangent);
+        float side;
+        if (Mathf.Abs(along) > 0.15f) side = Mathf.Sign(Vector3.Dot(Vector3.Cross(forward, tangent * Mathf.Sign(along)), up));
+        else if (obstacleClock < obstacleSideUntil && obstacleSide != 0f) side = obstacleSide;
+        else
+        {
+            float contactX = transform.InverseTransformPoint(blocker.ClosestPoint(center)).x;
+            side = Mathf.Abs(contactX) > 0.05f ? -Mathf.Sign(contactX) : (obstacleSide != 0f ? obstacleSide : 1f);
+        }
+        if (side != obstacleSide) obstacleSideUntil = obstacleClock + 0.6f;
+        obstacleSide = side;
+
+        float proximity = 1f - Mathf.Clamp01(bestDistance / Mathf.Max(0.01f, lookAhead));
+        float rate = side * obstacleTurnSpeed * Mathf.Sqrt(headOn) * (0.4f + 0.6f * proximity);
+        // The player's own steering wins: steering away cancels the help, steering the same way is not doubled.
+        if (Mathf.Abs(steer) > 0.01f)
+            rate = Mathf.Sign(steer) == Mathf.Sign(rate) ? Mathf.Max(0f, Mathf.Abs(rate) - Mathf.Abs(yawRate)) * Mathf.Sign(rate) : rate * (1f - Mathf.Abs(steer));
+        AvoidingObstacle = Mathf.Abs(rate) > 0.01f;
+        return rate;
+    }
+
+    // Once past the obstacle, ease back to the heading the elephant had before it started steering round.
+    private float ReturnToCourse()
+    {
+        if (!hasIntendedHeading) return 0f;
+        float gap = Mathf.DeltaAngle(transform.eulerAngles.y, intendedHeading);
+        if (Mathf.Abs(gap) < 1f) { hasIntendedHeading = false; return 0f; }
+        return Mathf.Sign(gap) * Mathf.Min(obstacleTurnSpeed * 0.6f, Mathf.Abs(gap) * 2f);
     }
 
     private void StartAction(ElephantAction next)
@@ -406,6 +514,9 @@ public sealed class ForestElephantMotor : MonoBehaviour
             spawnPoint ? spawnPoint.rotation : initialRotation);
         speed = 0f;
         yawRate = 0f;
+        obstacleTurnRate = 0f;
+        AvoidingObstacle = false;
+        hasIntendedHeading = false;
         turnAmount = 0f;
         verticalVelocity = 0f;
         Velocity = Vector3.zero;
@@ -696,6 +807,9 @@ public sealed class ForestElephantMotor : MonoBehaviour
     {
         speed = 0f;
         yawRate = 0f;
+        obstacleTurnRate = 0f;
+        AvoidingObstacle = false;
+        hasIntendedHeading = false;
         Velocity = Vector3.zero;
         if (!animationGraph.IsValid()) return;
         animationGraph.Destroy();
