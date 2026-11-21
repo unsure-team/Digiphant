@@ -9,6 +9,11 @@ Shader "NPR Explorer/Elephant StyleHex"
         [MainTexture] _BaseMap ("Skin Texture", 2D) = "white" {}
         _TextureStrength ("Skin Texture Mix", Range(0, 1)) = 0.2
         _TextureMipBias ("Skin Detail Softening", Range(0, 6)) = 3
+        _TextureColorMix ("Skin Texture Colour", Range(0, 1)) = 0
+        // Skin wrinkles from the normal map, folded into the light bands. 0 keeps the smooth forest look.
+        [Normal] _BumpMap ("Skin Normal Map", 2D) = "bump" {}
+        _BumpScale ("Skin Normal Strength", Range(0, 2)) = 1
+        _NormalDetailInfluence ("Skin Normal Detail In Bands", Range(0, 1)) = 0
         _GradientBottom ("Lower Body Color", Color) = (0.40, 0.40, 0.43, 1)
         _GradientTop ("Upper Body Color", Color) = (0.66, 0.64, 0.62, 1)
         _GradientMinY ("Gradient Start Height (m above pivot)", Float) = 0.2
@@ -51,6 +56,7 @@ Shader "NPR Explorer/Elephant StyleHex"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
@@ -70,6 +76,9 @@ Shader "NPR Explorer/Elephant StyleHex"
             float4 _TuskRectB;
             float _TextureStrength;
             float _TextureMipBias;
+            float _TextureColorMix;
+            float _BumpScale;
+            float _NormalDetailInfluence;
             float _GradientMinY;
             float _GradientMaxY;
             float _NormalSmoothing;
@@ -88,6 +97,7 @@ Shader "NPR Explorer/Elephant StyleHex"
         {
             float4 positionOS : POSITION;
             float3 normalOS : NORMAL;
+            float4 tangentOS : TANGENT;
             float2 uv : TEXCOORD0;
             UNITY_VERTEX_INPUT_INSTANCE_ID
         };
@@ -100,6 +110,7 @@ Shader "NPR Explorer/Elephant StyleHex"
             float2 uv : TEXCOORD2;
             float height : TEXCOORD3;
             half fogFactor : TEXCOORD4;
+            half4 tangentWS : TEXCOORD5;
             UNITY_VERTEX_INPUT_INSTANCE_ID
             UNITY_VERTEX_OUTPUT_STEREO
         };
@@ -114,6 +125,7 @@ Shader "NPR Explorer/Elephant StyleHex"
             output.positionCS = p.positionCS;
             output.positionWS = p.positionWS;
             output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+            output.tangentWS = half4(TransformObjectToWorldDir(input.tangentOS.xyz), input.tangentOS.w * GetOddNegativeScale());
             output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
             // Height above the renderer pivot (world metres): stable while walking or jumping.
             output.height = p.positionWS.y - TransformObjectToWorld(float3(0, 0, 0)).y;
@@ -150,6 +162,14 @@ Shader "NPR Explorer/Elephant StyleHex"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 half3 normalWS = normalize(input.normalWS);
+                if (_NormalDetailInfluence > 0)
+                {
+                    half3 tangentWS = normalize(input.tangentWS.xyz);
+                    half3 bitangentWS = cross(normalWS, tangentWS) * input.tangentWS.w;
+                    half3 normalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, input.uv), _BumpScale);
+                    half3 detailWS = normalize(TransformTangentToWorld(normalTS, half3x3(tangentWS, bitangentWS, normalWS)));
+                    normalWS = normalize(lerp(normalWS, detailWS, _NormalDetailInfluence));
+                }
                 // Smoothed shading normal: pull toward up so bands follow the big masses.
                 half3 bandNormal = normalize(lerp(normalWS, half3(0, 1, 0), _NormalSmoothing));
                 half3 viewDir = GetWorldSpaceNormalizeViewDir(input.positionWS);
@@ -169,6 +189,8 @@ Shader "NPR Explorer/Elephant StyleHex"
                 half3 skin = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, input.uv, _TextureMipBias).rgb;
                 half skinLum = Luminance(skin);
                 albedo *= lerp(1.0h, saturate(skinLum * 1.6h + 0.35h), _TextureStrength);
+                // Optional hue variation from the skin texture, keeping its brightness out of it.
+                albedo = lerp(albedo, albedo * skin / max(skinLum, 1e-3h), _TextureColorMix);
 
                 float2 atlasUV = frac(input.uv);
                 half eyeMask = saturate(FeatureRect(atlasUV, _EyeRectA) + FeatureRect(atlasUV, _EyeRectB)) * _FeatureRetention;
