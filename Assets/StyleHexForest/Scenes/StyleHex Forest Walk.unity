@@ -1998,13 +1998,28 @@ MonoBehaviour:
   animationMotionRoot: {fileID: 2100995007}
   idleClip: {fileID: 1827226128182048838, guid: a4c010bd31ec7454c8cb9ead2b314f47, type: 3}
   walkClip: {fileID: 1827226128182048838, guid: 1115382eb233a2d4eaa9b4d0b79df46e, type: 3}
-  moveSpeed: 4
-  acceleration: 16
-  turnSpeed: 540
+  walkLeftClip: {fileID: 1827226128182048838, guid: 813f4f673c9ac2f4b9ab837d8a90278b, type: 3}
+  walkRightClip: {fileID: 1827226128182048838, guid: d4acd313bf2400c45aa768f9b0435807, type: 3}
+  runClip: {fileID: 1827226128182048838, guid: c0615738731ba824dbb95df1a8fdae0d, type: 3}
+  runLeftClip: {fileID: 1827226128182048838, guid: 12720bdfecb8bb94dbbc47b57ef7e4ef, type: 3}
+  runRightClip: {fileID: 1827226128182048838, guid: 7aa93832166f2dc4fbaef34c17b7797e, type: 3}
+  walkSpeed: 1.17
+  runSpeed: 3.75
+  acceleration: 2.5
+  deceleration: 4
+  walkStrideLength: 2.5
+  runStrideLength: 3
+  runPhaseOffset: 0.78
+  walkTurnSpeed: 110
+  runTurnSpeed: 75
+  reverseSpeedFactor: 0.3
+  pivotRadius: 1
   jumpHeight: 1.2
   gravity: -20
+  airTurnFactor: 0.3
   fallResetDistance: 30
-  animationBlendSeconds: 0.18
+  animationBlendSeconds: 0.2
+  turnLeanSeconds: 0.25
 --- !u!143 &84539604
 CharacterController:
   m_ObjectHideFlags: 0
