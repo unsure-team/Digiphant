@@ -59,16 +59,15 @@ public sealed class ForestElephantMotor : MonoBehaviour
     public bool showKeyHints = true;
 
     [Header("Speed (W walks, Shift+W runs, S backs up)")]
-    [Tooltip("As authored, the walk clip covers 2.5 m in 2.133 s (1.17 m/s). Faster speeds play the steps faster.")]
-    [Min(0.1f)] public float walkSpeed = 1.6f;
+    [Tooltip("As authored, the walk clip covers 2.5 m in 2.133 s (1.17 m/s). Faster speeds play the steps faster; the feet stay planted.")]
+    [Min(0.1f)] public float walkSpeed = 1.4f;
     [Tooltip("As authored, the run clip covers 3.0 m in 0.8 s (3.75 m/s).")]
-    [Min(0.1f)] public float runSpeed = 5f;
+    [Min(0.1f)] public float runSpeed = 4.5f;
     [Tooltip("As authored, the backward clip covers 2.5 m in 2.133 s (1.17 m/s).")]
-    [Min(0.1f)] public float backwardSpeed = 1.4f;
+    [Min(0.1f)] public float backwardSpeed = 1.3f;
     [Min(0.1f)] public float acceleration = 3f;
     [Min(0.1f)] public float deceleration = 4f;
-    [Tooltip("Distance covered by one walk or backward cycle as authored. It is multiplied by walkLegSwing / runLegSwing, " +
-             "since bigger swings take longer steps. Drives playback rate so the feet match the ground.")]
+    [Tooltip("Distance covered by one walk or backward cycle. Drives playback rate so the feet match the ground.")]
     [Min(0.1f)] public float walkStrideLength = 2.5f;
     [Min(0.1f)] public float runStrideLength = 3f;
     [Tooltip("Run clips start at a different point in the step cycle than walk clips. This shift lines the legs up so walk-run blends do not scissor.")]
@@ -89,13 +88,6 @@ public sealed class ForestElephantMotor : MonoBehaviour
     [Range(0f, 60f)] public float maxBodyBend = 20f;
     [Tooltip("Lean into the turn at full run, in degrees.")]
     [Range(0f, 20f)] public float maxBodyLean = 6f;
-
-    [Header("Leg swing")]
-    [Tooltip("Scales how far the legs swing and bend while walking or backing up. 1 = as authored. " +
-             "The stride length scales with it, so the feet stay planted.")]
-    [Range(0.5f, 2f)] public float walkLegSwing = 1.3f;
-    [Tooltip("Scales how far the legs swing and bend while running. 1 = as authored.")]
-    [Range(0.5f, 2f)] public float runLegSwing = 1.25f;
 
     [Header("Jump")]
     [Min(0.1f)] public float jumpHeight = 1.2f;
@@ -122,10 +114,6 @@ public sealed class ForestElephantMotor : MonoBehaviour
     public float YawRate => yawRate;
     public float TurnAmount => turnAmount;
     public float GaitPhase => gaitPhase;
-    /// <summary>Distance per walk or backward cycle after leg swing scaling.</summary>
-    public float EffectiveWalkStride => walkStrideLength * walkLegSwing;
-    /// <summary>Distance per run cycle after leg swing scaling.</summary>
-    public float EffectiveRunStride => runStrideLength * runLegSwing;
     public ElephantAction CurrentAction => action;
     public ElephantAction PendingAction => pendingAction;
     /// <summary>Overall weight of the playing action, 0 to 1, whether whole-body or upper-body.</summary>
@@ -155,14 +143,6 @@ public sealed class ForestElephantMotor : MonoBehaviour
         { "elephant_Spine1_bone", "elephant_Spine2_bone", "elephant_Spine3_bone", "elephant_Neck_bone", "elephant_Head_bone" };
     static readonly float[] BendShares = { 0.25f, 0.25f, 0.25f, 0.15f, 0.1f };
     static readonly float[] LeanShares = { 0.4f, 0.3f, 0.3f, 0f, 0f };
-    // Leg joints whose swing walkLegSwing / runLegSwing scale around each clip's average pose.
-    static readonly string[] LegBoneNames =
-    {
-        "elephant_l_Femur_bone", "elephant_l_Tibia_bone", "elephant_l_Toe_bone",
-        "elephant_r_Femur_bone", "elephant_r_Tibia_bone", "elephant_r_Toe_bone",
-        "elephant_l_Scapula_bone", "elephant_l_Humerus_bone", "elephant_l_Radius_bone", "elephant_l_Paw_bone",
-        "elephant_r_Scapula_bone", "elephant_r_Humerus_bone", "elephant_r_Radius_bone", "elephant_r_Paw_bone",
-    };
 
     private CharacterController character;
     private float speed;
@@ -186,9 +166,6 @@ public sealed class ForestElephantMotor : MonoBehaviour
     private readonly float[] actionWeights = new float[ActionSlotCount];
     private readonly float[] actionTimes = new float[ActionSlotCount];
     private readonly Transform[] bendBones = new Transform[BendBoneNames.Length];
-    private readonly Transform[] legBones = new Transform[LegBoneNames.Length];
-    // Average local rotation of each leg bone over each locomotion clip's cycle.
-    private readonly Quaternion[,] legMeans = new Quaternion[SlotCount, LegBoneNames.Length];
     private float idleTime;
     private float gaitPhase;
     private float turnPhase;
@@ -465,8 +442,6 @@ public sealed class ForestElephantMotor : MonoBehaviour
         actionClips[GetUpSlot] = getUpClip;
 
         Transform[] bones = elephantAnimator.GetComponentsInChildren<Transform>(true);
-        for (int i = 0; i < LegBoneNames.Length; i++)
-            legBones[i] = System.Array.Find(bones, b => b.name == LegBoneNames[i]);
         for (int i = 0; i < BendBoneNames.Length; i++)
             bendBones[i] = System.Array.Find(bones, b => b.name == BendBoneNames[i]);
 
@@ -529,73 +504,6 @@ public sealed class ForestElephantMotor : MonoBehaviour
         AnimationPlayableOutput output = AnimationPlayableOutput.Create(animationGraph, "Elephant gait", elephantAnimator);
         output.SetSourcePlayable(layerMixer);
         animationGraph.Play();
-        MeasureLegMeans();
-    }
-
-    // Plays each locomotion clip alone through the graph and averages every leg bone's rotation over the cycle.
-    private void MeasureLegMeans()
-    {
-        const int samples = 24;
-        for (int slot = 0; slot < SlotCount; slot++)
-        {
-            for (int i = 0; i < SlotCount; i++) animationMixer.SetInputWeight(i, i == slot ? 1f : 0f);
-            var sums = new Vector4[legBones.Length];
-            for (int k = 0; k < samples; k++)
-            {
-                playables[slot].SetTime(clips[slot].length * k / samples);
-                animationGraph.Evaluate(0f);
-                for (int b = 0; b < legBones.Length; b++)
-                {
-                    if (!legBones[b]) continue;
-                    Quaternion q = legBones[b].localRotation;
-                    Vector4 v = new Vector4(q.x, q.y, q.z, q.w);
-                    if (k > 0 && Vector4.Dot(v, sums[b]) < 0f) v = -v;
-                    sums[b] += v;
-                }
-            }
-            for (int b = 0; b < legBones.Length; b++)
-            {
-                Vector4 v = sums[b].normalized;
-                legMeans[slot, b] = sums[b].sqrMagnitude > 0f ? new Quaternion(v.x, v.y, v.z, v.w) : Quaternion.identity;
-            }
-        }
-        for (int i = 0; i < SlotCount; i++) animationMixer.SetInputWeight(i, weights[i]);
-        if (animationMotionRoot) animationMotionRoot.SetLocalPositionAndRotation(motionLocalPosition, motionLocalRotation);
-    }
-
-    private float LegSwingFor(int slot) =>
-        slot >= RunSlot && slot <= RunRightSlot ? runLegSwing
-        : slot == IdleSlot || slot == TurnLeftSlot || slot == TurnRightSlot ? 1f
-        : walkLegSwing;
-
-    // Scales each leg bone's swing around the blended average pose of the playing locomotion clips.
-    private void ApplyLegSwing()
-    {
-        float total = 0f, extra = 0f;
-        for (int i = 0; i < SlotCount; i++) { total += weights[i]; extra += weights[i] * (LegSwingFor(i) - 1f); }
-        if (total <= 0.0001f) return;
-        float gain = 1f + extra / total * (1f - fullBodyWeight);
-        if (Mathf.Abs(gain - 1f) < 0.001f) return;
-        for (int b = 0; b < legBones.Length; b++)
-        {
-            Transform bone = legBones[b];
-            if (!bone) continue;
-            Vector4 sum = Vector4.zero;
-            Quaternion first = legMeans[IdleSlot, b];
-            Vector4 reference = new Vector4(first.x, first.y, first.z, first.w);
-            for (int i = 0; i < SlotCount; i++)
-            {
-                if (weights[i] <= 0f) continue;
-                Quaternion m = legMeans[i, b];
-                Vector4 v = new Vector4(m.x, m.y, m.z, m.w);
-                if (Vector4.Dot(v, reference) < 0f) v = -v;
-                sum += v * weights[i];
-            }
-            Vector4 n = sum.normalized;
-            Quaternion mean = new Quaternion(n.x, n.y, n.z, n.w);
-            Quaternion delta = Quaternion.Inverse(mean) * bone.localRotation;
-            bone.localRotation = mean * Quaternion.SlerpUnclamped(Quaternion.identity, delta, gain);
-        }
     }
 
     // Neck and everything below it (head, trunk, ears, jaw, tusks), as paths relative to the animator.
@@ -650,7 +558,7 @@ public sealed class ForestElephantMotor : MonoBehaviour
         if (IsGrounded)
         {
             float travel = Mathf.Abs(speed);
-            float stride = speed > 0f ? Mathf.Lerp(EffectiveWalkStride, EffectiveRunStride, RunBlend(speed)) : EffectiveWalkStride;
+            float stride = speed > 0f ? Mathf.Lerp(walkStrideLength, runStrideLength, RunBlend(speed)) : walkStrideLength;
             gaitPhase = Mathf.Repeat(gaitPhase + travel * dt / Mathf.Max(0.01f, stride), 1f);
             turnPhase = Mathf.Repeat(turnPhase + Mathf.Abs(yawRate) * dt / turnClipDegreesPerCycle, 1f);
             idleTime = Mathf.Repeat(idleTime + dt, idleClip.length);
@@ -678,7 +586,6 @@ public sealed class ForestElephantMotor : MonoBehaviour
             animationMotionRoot.localPosition = motionLocalPosition;
             animationMotionRoot.localRotation = motionLocalRotation;
         }
-        ApplyLegSwing();
         ApplyBodyBend();
     }
 
