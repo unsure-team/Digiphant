@@ -2013,10 +2013,10 @@ MonoBehaviour:
   layClip: {fileID: 1827226128182048838, guid: 469326c2f63cbde4a90ed0537de4fce1, type: 3}
   sleepClip: {fileID: 1827226128182048838, guid: cae0e96580e5df3409be067b21845251, type: 3}
   getUpClip: {fileID: 1827226128182048838, guid: 05c1c9c58db9c894f86375e22e9f73be, type: 3}
-  walkSpeed: 1.17
-  runSpeed: 3.75
-  backwardSpeed: 1.17
-  acceleration: 2.5
+  walkSpeed: 1.6
+  runSpeed: 5
+  backwardSpeed: 1.4
+  acceleration: 3
   deceleration: 4
   walkStrideLength: 2.5
   runStrideLength: 3

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using UnityEditor;
@@ -123,7 +124,7 @@ public static class ForestElephantMotorValidation
         Step(0f, 1f, frames: Frames(2f));
         Check(Mathf.Abs(motor.Speed - motor.walkSpeed) < 0.01f, $"Walk speed {motor.Speed:F2} != {motor.walkSpeed}");
         Check(W(ForestElephantMotor.WalkSlot) > 0.95f, "Walk clip not dominant while walking");
-        float slip = StrideSlip(motor, () => Step(0f, 1f, frames: Frames(1f)), motor.walkStrideLength);
+        float slip = StrideSlip(motor, () => Step(0f, 1f, frames: Frames(1f)), motor.EffectiveWalkStride);
         Check(slip < 0.03f, $"Walk feet slide: phase vs distance mismatch {slip:P1}");
         float headWalking = HeadSideways();
         log.AppendLine($"walk: {motor.Speed:F2} m/s, stride mismatch {slip:P1}");
@@ -143,7 +144,7 @@ public static class ForestElephantMotorValidation
         Step(0f, 1f, run: true, frames: Frames(2f));
         Check(Mathf.Abs(motor.Speed - motor.runSpeed) < 0.01f, $"Run speed {motor.Speed:F2} != {motor.runSpeed}");
         Check(W(ForestElephantMotor.RunSlot) > 0.95f, "Run clip not dominant while running");
-        slip = StrideSlip(motor, () => Step(0f, 1f, run: true, frames: Frames(1f)), motor.runStrideLength);
+        slip = StrideSlip(motor, () => Step(0f, 1f, run: true, frames: Frames(1f)), motor.EffectiveRunStride);
         Check(slip < 0.03f, $"Run feet slide: phase vs distance mismatch {slip:P1}");
         log.AppendLine($"run: {motor.Speed:F2} m/s, stride mismatch {slip:P1}");
 
@@ -307,6 +308,50 @@ public static class ForestElephantMotorValidation
 
         motor.Respawn();
         Check(motor.Speed == 0f && motor.YawRate == 0f, "Respawn did not reset motion");
+
+        // Leg swing: the feet sweep further in proportion to the swing scale (so the stride scaling keeps them
+        // planted), lift higher, and do not sink into the ground.
+        var feet = new[] { Bone("elephant_l_Toe-nub_bone"), Bone("elephant_r_Toe-nub_bone"), Bone("elephant_l_Paw-nub_bone"), Bone("elephant_r_Paw-nub_bone") };
+        Check(feet.All(f => f), "Foot bones not found");
+        (float sweep, float lift, float lowest) Gait(bool run, float swing)
+        {
+            float savedWalk = motor.walkLegSwing, savedRun = motor.runLegSwing;
+            if (run) motor.runLegSwing = swing; else motor.walkLegSwing = swing;
+            motor.Respawn();
+            Step(0f, 0f, frames: Frames(0.5f));
+            Step(0f, 1f, run, frames: Frames(3f));
+            var zMin = new float[4]; var zMax = new float[4]; var yMin = new float[4]; var yMax = new float[4];
+            for (int f = 0; f < 4; f++) { zMin[f] = yMin[f] = float.MaxValue; zMax[f] = yMax[f] = float.MinValue; }
+            for (int i = 0; i < Frames(4f); i++)
+            {
+                Step(0f, 1f, run);
+                for (int f = 0; f < 4; f++)
+                {
+                    Vector3 local = feet[f].position - motor.transform.position;
+                    float z = Vector3.Dot(local, motor.transform.forward);
+                    zMin[f] = Mathf.Min(zMin[f], z); zMax[f] = Mathf.Max(zMax[f], z);
+                    yMin[f] = Mathf.Min(yMin[f], local.y); yMax[f] = Mathf.Max(yMax[f], local.y);
+                }
+            }
+            motor.walkLegSwing = savedWalk; motor.runLegSwing = savedRun;
+            float s = 0f, l = 0f, low = float.MaxValue;
+            for (int f = 0; f < 4; f++) { s += (zMax[f] - zMin[f]) / 4f; l += (yMax[f] - yMin[f]) / 4f; low = Mathf.Min(low, yMin[f]); }
+            return (s, l, low);
+        }
+        foreach (bool run in new[] { false, true })
+        {
+            float swing = run ? motor.runLegSwing : motor.walkLegSwing;
+            var authored = Gait(run, 1f);
+            var scaled = Gait(run, swing);
+            float ratio = scaled.sweep / authored.sweep;
+            string gait = run ? "run" : "walk";
+            Check(Mathf.Abs(ratio - swing) < 0.06f * swing,
+                $"{gait} foot sweep grew {ratio:F2}x for swing {swing:F2}; stride scaling would let the feet slide");
+            Check(scaled.lowest > -0.06f, $"{gait} feet sink {-scaled.lowest:F2} m into the ground");
+            Check(swing <= 1f || scaled.lift > authored.lift * 1.2f, $"{gait} feet lift only {scaled.lift:F2} m (authored {authored.lift:F2} m)");
+            log.AppendLine($"{gait} leg swing {swing:F2}: sweep {authored.sweep:F2} -> {scaled.sweep:F2} m ({ratio:F2}x), lift {authored.lift:F2} -> {scaled.lift:F2} m, lowest foot {scaled.lowest:F2} m");
+        }
+        motor.Respawn();
 
         // Camera: follows only while walking forward, frames actions, zooms with the wheel.
         var cam = UnityEngine.Object.FindAnyObjectByType<ForestElephantCamera>();
