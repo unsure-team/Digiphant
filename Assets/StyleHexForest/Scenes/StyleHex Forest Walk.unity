@@ -2006,6 +2006,13 @@ MonoBehaviour:
   backwardClip: {fileID: 1827226128182048838, guid: 7d7355718e188ae47bafedd3e4107d82, type: 3}
   turnLeftClip: {fileID: 1827226128182048838, guid: 43ff97daabea8a24fbd8662708d419bd, type: 3}
   turnRightClip: {fileID: 1827226128182048838, guid: 2b72f539af46c2f45807765d846614a1, type: 3}
+  eatClip: {fileID: 1827226128182048838, guid: 97c8438ec20f87749a999f0b11bb4ce3, type: 3}
+  drinkClip: {fileID: 1827226128182048838, guid: 90d33167f6645c64faabb84065cc32d5, type: 3}
+  trumpetClip: {fileID: 1827226128182048838, guid: 12dabfbad51df844d82a88638d46da61, type: 3}
+  attackClip: {fileID: 1827226128182048838, guid: cd340fbba64fd9844aa93c78716b7f6d, type: 3}
+  layClip: {fileID: 1827226128182048838, guid: 469326c2f63cbde4a90ed0537de4fce1, type: 3}
+  sleepClip: {fileID: 1827226128182048838, guid: cae0e96580e5df3409be067b21845251, type: 3}
+  getUpClip: {fileID: 1827226128182048838, guid: 05c1c9c58db9c894f86375e22e9f73be, type: 3}
   walkSpeed: 1.17
   runSpeed: 3.75
   backwardSpeed: 1.17

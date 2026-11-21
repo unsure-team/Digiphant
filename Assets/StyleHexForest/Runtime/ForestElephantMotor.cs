@@ -1,14 +1,15 @@
 using UnityEngine;
 using UnityEngine.Animations;
-using UnityEngine.Playables;
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
+using UnityEngine.Playables;
+
+public enum ElephantAction { None, Eat, Drink, Trumpet, Attack, LieDown, Sleeping, GettingUp }
 
 /// <summary>
 /// Tank-style elephant controls: W walks forward (Shift runs), S walks backward without turning,
 /// A/D turn, including a full turn on the spot. Gait clips are blended by speed and turn rate, and
 /// the spine, neck and head are bent procedurally so turns read clearly on the body.
+/// Action keys play eat, drink, trumpet, attack, and lie down / get up. All keys can be remapped in the Inspector.
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CharacterController))]
@@ -30,6 +31,32 @@ public sealed class ForestElephantMotor : MonoBehaviour
     public AnimationClip backwardClip;
     public AnimationClip turnLeftClip;
     public AnimationClip turnRightClip;
+
+    [Header("Action clips")]
+    public AnimationClip eatClip;
+    public AnimationClip drinkClip;
+    public AnimationClip trumpetClip;
+    public AnimationClip attackClip;
+    public AnimationClip layClip;
+    public AnimationClip sleepClip;
+    public AnimationClip getUpClip;
+
+    [Header("Keys")]
+    public Key forwardKey = Key.W;
+    public Key backwardKey = Key.S;
+    public Key turnLeftKey = Key.A;
+    public Key turnRightKey = Key.D;
+    public Key runKey = Key.LeftShift;
+    public Key jumpKey = Key.Space;
+    public Key respawnKey = Key.R;
+    public Key eatKey = Key.E;
+    public Key drinkKey = Key.Q;
+    public Key trumpetKey = Key.T;
+    public Key attackKey = Key.F;
+    public Key lieDownKey = Key.C;
+    [Tooltip("Shows or hides the on-screen key list.")]
+    public Key keyHintsKey = Key.H;
+    public bool showKeyHints = true;
 
     [Header("Speed (W walks, Shift+W runs, S backs up)")]
     [Tooltip("Root-motion walk clip covers 2.5 m in 2.133 s.")]
@@ -71,6 +98,10 @@ public sealed class ForestElephantMotor : MonoBehaviour
     [Header("Animation")]
     [Min(0.01f)] public float animationBlendSeconds = 0.2f;
     [Min(0.01f)] public float turnLeanSeconds = 0.25f;
+    [Tooltip("Cross-fade time into and out of action clips.")]
+    [Min(0.01f)] public float actionFadeSeconds = 0.35f;
+    [Tooltip("Actions requested while moving wait until the elephant is slower than this.")]
+    [Min(0f)] public float actionStartSpeed = 0.05f;
 
     public bool IsGrounded { get; private set; }
     public Vector3 Velocity { get; private set; }
@@ -79,15 +110,21 @@ public sealed class ForestElephantMotor : MonoBehaviour
     public float YawRate => yawRate;
     public float TurnAmount => turnAmount;
     public float GaitPhase => gaitPhase;
+    public ElephantAction CurrentAction => action;
+    public ElephantAction PendingAction => pendingAction;
+    /// <summary>Overall weight of action clips against locomotion, 0 to 1.</summary>
+    public float ActionWeight => actionWeight;
     public int JumpCount { get; private set; }
     public int RespawnCount { get; private set; }
     public float PeakJumpHeight { get; private set; }
     public bool AnimationActive => animationGraph.IsValid();
 
-    // Mixer input order.
+    // Locomotion mixer input order.
     public const int IdleSlot = 0, WalkSlot = 1, WalkLeftSlot = 2, WalkRightSlot = 3,
         RunSlot = 4, RunLeftSlot = 5, RunRightSlot = 6, BackwardSlot = 7,
         TurnLeftSlot = 8, TurnRightSlot = 9, SlotCount = 10;
+    // Action mixer input order.
+    const int EatSlot = 0, DrinkSlot = 1, TrumpetSlot = 2, AttackSlot = 3, LaySlot = 4, SleepSlot = 5, GetUpSlot = 6, ActionSlotCount = 7;
 
     // Hips to head. Each share of the bend is added on top of its parent's, so the body curves.
     static readonly string[] BendBoneNames =
@@ -105,21 +142,32 @@ public sealed class ForestElephantMotor : MonoBehaviour
     private float jumpStartY;
     private bool trackingJump;
     private PlayableGraph animationGraph;
+    private AnimationMixerPlayable rootMixer;
     private AnimationMixerPlayable animationMixer;
+    private AnimationMixerPlayable actionMixer;
     private readonly AnimationClipPlayable[] playables = new AnimationClipPlayable[SlotCount];
     private readonly AnimationClip[] clips = new AnimationClip[SlotCount];
     private readonly float[] weights = new float[SlotCount];
     private readonly float[] targetWeights = new float[SlotCount];
+    private readonly AnimationClipPlayable[] actionPlayables = new AnimationClipPlayable[ActionSlotCount];
+    private readonly AnimationClip[] actionClips = new AnimationClip[ActionSlotCount];
+    private readonly float[] actionWeights = new float[ActionSlotCount];
+    private readonly float[] actionTimes = new float[ActionSlotCount];
     private readonly Transform[] bendBones = new Transform[BendBoneNames.Length];
     private float idleTime;
     private float gaitPhase;
     private float turnPhase;
+    private ElephantAction action;
+    private ElephantAction pendingAction;
+    private float actionWeight;
+    private bool wasHoldingMove;
     private Vector3 motionLocalPosition;
     private Quaternion motionLocalRotation;
     private RuntimeAnimatorController originalAnimatorController;
     private bool originalRootMotion;
     private bool originalAnimatorEnabled;
     private AnimatorCullingMode originalCulling;
+    private GUIStyle hintStyle;
 
     private void Awake()
     {
@@ -143,11 +191,48 @@ public sealed class ForestElephantMotor : MonoBehaviour
     private void Update()
     {
         float dt = Mathf.Min(Time.deltaTime, 0.1f);
-        ReadInput(out Vector2 input, out bool run, out bool jump, out bool reset);
+        Keyboard keyboard = Application.isFocused ? Keyboard.current : null;
+        Vector2 input = Vector2.zero;
+        bool run = false, jump = false, reset = false;
+        if (keyboard != null)
+        {
+            input.x = (Held(keyboard, turnRightKey) ? 1f : 0f) - (Held(keyboard, turnLeftKey) ? 1f : 0f);
+            input.y = (Held(keyboard, forwardKey) ? 1f : 0f) - (Held(keyboard, backwardKey) ? 1f : 0f);
+            run = Held(keyboard, runKey);
+            jump = Pressed(keyboard, jumpKey);
+            reset = Pressed(keyboard, respawnKey);
+            if (Pressed(keyboard, eatKey)) RequestAction(ElephantAction.Eat);
+            if (Pressed(keyboard, drinkKey)) RequestAction(ElephantAction.Drink);
+            if (Pressed(keyboard, trumpetKey)) RequestAction(ElephantAction.Trumpet);
+            if (Pressed(keyboard, attackKey)) RequestAction(ElephantAction.Attack);
+            if (Pressed(keyboard, lieDownKey)) RequestAction(ElephantAction.LieDown);
+            if (Pressed(keyboard, keyHintsKey)) showKeyHints = !showKeyHints;
+        }
         Simulate(input, run, jump, reset, dt);
     }
 
+    private static bool Held(Keyboard keyboard, Key key) => key != Key.None && keyboard[key].isPressed;
+    private static bool Pressed(Keyboard keyboard, Key key) => key != Key.None && keyboard[key].wasPressedThisFrame;
+
     private void LateUpdate() => UpdateAnimation(Mathf.Min(Time.deltaTime, 0.1f));
+
+    /// <summary>
+    /// Asks for an action. LieDown toggles: it lies the elephant down, or gets it up if it is already down.
+    /// A moving elephant first slows to a stop. Pressing the key of the playing action again stops it early.
+    /// </summary>
+    public void RequestAction(ElephantAction requested)
+    {
+        if (requested == ElephantAction.None || requested == ElephantAction.Sleeping || requested == ElephantAction.GettingUp) return;
+        if (action == ElephantAction.LieDown || action == ElephantAction.Sleeping)
+        {
+            if (requested == ElephantAction.LieDown) StartAction(ElephantAction.GettingUp);
+            return;
+        }
+        if (action == ElephantAction.GettingUp) return;
+        if (action == requested) { action = ElephantAction.None; return; }
+        if (ActionSlot(requested) >= 0 && !actionClips[ActionSlot(requested)]) return;
+        pendingAction = requested;
+    }
 
     /// <summary>
     /// One movement step. input.x turns (D is positive), input.y drives forward/backward.
@@ -164,7 +249,37 @@ public sealed class ForestElephantMotor : MonoBehaviour
 
         float steer = Mathf.Clamp(input.x, -1f, 1f);
         float throttle = Mathf.Clamp(input.y, -1f, 1f);
+        bool holdingMove = Mathf.Abs(steer) > 0.01f || Mathf.Abs(throttle) > 0.01f;
+        // Only a fresh key press interrupts an action, so a key still held from before does not cancel it at once.
+        bool startedMoving = (holdingMove && !wasHoldingMove) || jump;
+        wasHoldingMove = holdingMove;
         bool grounded = IsGrounded || character.isGrounded;
+
+        // Lying down: a movement key gets the elephant up first. Standing actions stop when the player moves.
+        if (action == ElephantAction.LieDown || action == ElephantAction.Sleeping || action == ElephantAction.GettingUp)
+        {
+            if (startedMoving && action != ElephantAction.GettingUp) StartAction(ElephantAction.GettingUp);
+            steer = throttle = 0f;
+            jump = run = false;
+        }
+        else if (action != ElephantAction.None)
+        {
+            if (startedMoving) action = ElephantAction.None;
+            else { steer = throttle = 0f; jump = false; }
+        }
+        else if (startedMoving) pendingAction = ElephantAction.None;
+
+        // A requested action waits for the elephant to come to rest so the feet do not slide.
+        if (pendingAction != ElephantAction.None)
+        {
+            steer = throttle = 0f;
+            jump = false;
+            if (grounded && Mathf.Abs(speed) <= actionStartSpeed && Mathf.Abs(yawRate) < 1f)
+            {
+                StartAction(pendingAction);
+                pendingAction = ElephantAction.None;
+            }
+        }
 
         if (grounded)
         {
@@ -216,6 +331,29 @@ public sealed class ForestElephantMotor : MonoBehaviour
         }
     }
 
+    private void StartAction(ElephantAction next)
+    {
+        int slot = ActionSlot(next);
+        if (slot < 0 || !actionClips[slot]) { action = ElephantAction.None; return; }
+        action = next;
+        actionTimes[slot] = 0f;
+    }
+
+    private static int ActionSlot(ElephantAction a)
+    {
+        switch (a)
+        {
+            case ElephantAction.Eat: return EatSlot;
+            case ElephantAction.Drink: return DrinkSlot;
+            case ElephantAction.Trumpet: return TrumpetSlot;
+            case ElephantAction.Attack: return AttackSlot;
+            case ElephantAction.LieDown: return LaySlot;
+            case ElephantAction.Sleeping: return SleepSlot;
+            case ElephantAction.GettingUp: return GetUpSlot;
+            default: return -1;
+        }
+    }
+
     private float CurrentMaxTurn()
     {
         float forward = Mathf.Max(0f, speed);
@@ -227,28 +365,6 @@ public sealed class ForestElephantMotor : MonoBehaviour
     private float RunBlend(float atSpeed) => Mathf.InverseLerp(walkSpeed, runSpeed, atSpeed);
 
     private static float Smoothing(float seconds, float dt) => 1f - Mathf.Exp(-dt / Mathf.Max(0.001f, seconds));
-
-    private static void ReadInput(out Vector2 movement, out bool run, out bool jump, out bool reset)
-    {
-        movement = Vector2.zero;
-        run = jump = reset = false;
-        if (!Application.isFocused) return;
-#if ENABLE_INPUT_SYSTEM
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard == null) return;
-        movement.x = (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f);
-        movement.y = (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f);
-        run = keyboard.shiftKey.isPressed;
-        jump = keyboard.spaceKey.wasPressedThisFrame;
-        reset = keyboard.rKey.wasPressedThisFrame;
-#elif ENABLE_LEGACY_INPUT_MANAGER
-        movement.x = (Input.GetKey(KeyCode.D) ? 1f : 0f) - (Input.GetKey(KeyCode.A) ? 1f : 0f);
-        movement.y = (Input.GetKey(KeyCode.W) ? 1f : 0f) - (Input.GetKey(KeyCode.S) ? 1f : 0f);
-        run = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-        jump = Input.GetKeyDown(KeyCode.Space);
-        reset = Input.GetKeyDown(KeyCode.R);
-#endif
-    }
 
     public void Respawn()
     {
@@ -264,6 +380,9 @@ public sealed class ForestElephantMotor : MonoBehaviour
         Velocity = Vector3.zero;
         IsGrounded = false;
         trackingJump = false;
+        action = pendingAction = ElephantAction.None;
+        actionWeight = 0f;
+        System.Array.Clear(actionWeights, 0, actionWeights.Length);
         if (wasEnabled) character.enabled = true;
         RespawnCount++;
         if (cameraTransform && cameraTransform.TryGetComponent(out ForestElephantCamera follow)) follow.SnapToTarget();
@@ -283,6 +402,13 @@ public sealed class ForestElephantMotor : MonoBehaviour
         clips[BackwardSlot] = backwardClip ? backwardClip : walkClip;
         clips[TurnLeftSlot] = turnLeftClip ? turnLeftClip : clips[WalkLeftSlot];
         clips[TurnRightSlot] = turnRightClip ? turnRightClip : clips[WalkRightSlot];
+        actionClips[EatSlot] = eatClip;
+        actionClips[DrinkSlot] = drinkClip;
+        actionClips[TrumpetSlot] = trumpetClip;
+        actionClips[AttackSlot] = attackClip;
+        actionClips[LaySlot] = layClip;
+        actionClips[SleepSlot] = sleepClip;
+        actionClips[GetUpSlot] = getUpClip;
 
         Transform[] bones = elephantAnimator.GetComponentsInChildren<Transform>(true);
         for (int i = 0; i < BendBoneNames.Length; i++)
@@ -312,9 +438,26 @@ public sealed class ForestElephantMotor : MonoBehaviour
             weights[i] = i == IdleSlot ? 1f : 0f;
             animationMixer.SetInputWeight(i, weights[i]);
         }
-        idleTime = gaitPhase = turnPhase = 0f;
+        actionMixer = AnimationMixerPlayable.Create(animationGraph, ActionSlotCount);
+        for (int i = 0; i < ActionSlotCount; i++)
+        {
+            // Unassigned action clips keep an empty input so slot numbers stay fixed.
+            if (!actionClips[i]) continue;
+            actionPlayables[i] = AnimationClipPlayable.Create(animationGraph, actionClips[i]);
+            actionPlayables[i].SetApplyFootIK(false);
+            animationGraph.Connect(actionPlayables[i], 0, actionMixer, i);
+            actionMixer.SetInputWeight(i, 0f);
+        }
+        rootMixer = AnimationMixerPlayable.Create(animationGraph, 2);
+        animationGraph.Connect(animationMixer, 0, rootMixer, 0);
+        animationGraph.Connect(actionMixer, 0, rootMixer, 1);
+        rootMixer.SetInputWeight(0, 1f);
+        rootMixer.SetInputWeight(1, 0f);
+        idleTime = gaitPhase = turnPhase = actionWeight = 0f;
+        System.Array.Clear(actionWeights, 0, actionWeights.Length);
+        action = pendingAction = ElephantAction.None;
         AnimationPlayableOutput output = AnimationPlayableOutput.Create(animationGraph, "Elephant gait", elephantAnimator);
-        output.SetSourcePlayable(animationMixer);
+        output.SetSourcePlayable(rootMixer);
         animationGraph.Play();
     }
 
@@ -368,6 +511,8 @@ public sealed class ForestElephantMotor : MonoBehaviour
             playables[i].SetTime(i == IdleSlot ? idleTime : phase * clips[i].length);
             animationMixer.SetInputWeight(i, total > 0.0001f ? weights[i] / total : (i == IdleSlot ? 1f : 0f));
         }
+
+        UpdateActions(dt);
         animationGraph.Evaluate(0f);
         // Imported clips can still move this node even with root motion disabled.
         if (animationMotionRoot)
@@ -378,11 +523,54 @@ public sealed class ForestElephantMotor : MonoBehaviour
         ApplyBodyBend();
     }
 
+    // Plays the current action clip, chains lie down -> sleep -> get up, and fades actions in and out.
+    private void UpdateActions(float dt)
+    {
+        int current = ActionSlot(action);
+        if (current >= 0)
+        {
+            AnimationClip clip = actionClips[current];
+            float fade = Mathf.Min(actionFadeSeconds, clip.length * 0.5f);
+            bool looping = current == SleepSlot;
+            if (!looping && actionTimes[current] >= clip.length - fade)
+            {
+                // Start the next stage while this clip finishes, so the cross-fade covers the seam.
+                if (action == ElephantAction.LieDown) StartAction(ElephantAction.Sleeping);
+                else action = ElephantAction.None;
+                current = ActionSlot(action);
+            }
+        }
+
+        float step = dt / Mathf.Max(0.01f, actionFadeSeconds);
+        float sum = 0f;
+        for (int i = 0; i < ActionSlotCount; i++)
+        {
+            if (!actionClips[i]) continue;
+            actionWeights[i] = Mathf.MoveTowards(actionWeights[i], i == current ? 1f : 0f, step);
+            if (actionWeights[i] > 0f || i == current)
+            {
+                float length = actionClips[i].length;
+                actionTimes[i] = i == SleepSlot ? Mathf.Repeat(actionTimes[i] + dt, length) : Mathf.Min(actionTimes[i] + dt, length);
+            }
+            sum += actionWeights[i];
+        }
+        actionWeight = Mathf.Clamp01(sum);
+        for (int i = 0; i < ActionSlotCount; i++)
+        {
+            if (!actionClips[i]) continue;
+            actionPlayables[i].SetTime(actionTimes[i]);
+            actionMixer.SetInputWeight(i, sum > 0.0001f ? actionWeights[i] / sum : 0f);
+        }
+        rootMixer.SetInputWeight(0, 1f - actionWeight);
+        rootMixer.SetInputWeight(1, actionWeight);
+    }
+
     // The clips only curve the body slightly, so add a sideways bend from hips to head and a lean into the turn.
     private void ApplyBodyBend()
     {
-        float bend = turnAmount * maxBodyBend;
-        float lean = -turnAmount * maxBodyLean * Mathf.Clamp01(Mathf.Max(0f, speed) / runSpeed);
+        float scale = 1f - actionWeight;
+        float bend = turnAmount * maxBodyBend * scale;
+        float lean = -turnAmount * maxBodyLean * Mathf.Clamp01(Mathf.Max(0f, speed) / runSpeed) * scale;
         if (Mathf.Abs(bend) < 0.01f && Mathf.Abs(lean) < 0.01f) return;
         Vector3 up = transform.up, forward = transform.forward;
         for (int i = 0; i < bendBones.Length; i++)
@@ -392,6 +580,27 @@ public sealed class ForestElephantMotor : MonoBehaviour
             bone.rotation = Quaternion.AngleAxis(bend * BendShares[i], up)
                 * Quaternion.AngleAxis(lean * LeanShares[i], forward) * bone.rotation;
         }
+    }
+
+    private void OnGUI()
+    {
+        if (!showKeyHints) return;
+        hintStyle ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 13, padding = new RectOffset(10, 10, 8, 8) };
+        string text =
+            $"{forwardKey} / {backwardKey}   walk forward / back\n" +
+            $"{turnLeftKey} / {turnRightKey}   turn left / right\n" +
+            $"{runKey} + {forwardKey}   run\n" +
+            $"{jumpKey}   jump\n" +
+            $"{eatKey}   eat\n" +
+            $"{drinkKey}   drink\n" +
+            $"{trumpetKey}   trumpet\n" +
+            $"{attackKey}   attack\n" +
+            $"{lieDownKey}   lie down / get up\n" +
+            $"{respawnKey}   respawn\n" +
+            "Right mouse   orbit camera\n" +
+            $"{keyHintsKey}   hide this list";
+        Vector2 size = hintStyle.CalcSize(new GUIContent(text));
+        GUI.Box(new Rect(12f, Screen.height - size.y - 12f, size.x, size.y), text, hintStyle);
     }
 
     private void OnDisable()

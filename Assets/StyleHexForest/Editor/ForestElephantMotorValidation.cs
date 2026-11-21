@@ -189,6 +189,72 @@ public static class ForestElephantMotorValidation
         Check(motor.IsGrounded, "Did not land");
         log.AppendLine($"jump: peak {motor.PeakJumpHeight:F2} m");
 
+        // Actions.
+        Check(motor.eatClip && motor.drinkClip && motor.trumpetClip && motor.attackClip && motor.layClip && motor.sleepClip && motor.getUpClip,
+            "Action clips are not all assigned in " + scenePath);
+        float maxActionStep = 0f;
+        void ActionStep(float throttle, int frames)
+        {
+            for (int i = 0; i < frames; i++)
+            {
+                float before = motor.ActionWeight;
+                Step(0f, throttle);
+                maxActionStep = Mathf.Max(maxActionStep, Mathf.Abs(motor.ActionWeight - before));
+            }
+        }
+
+        // Eat while walking with W held: stops first, eats in place, then walks on.
+        Step(0f, 1f, frames: Frames(2f));
+        motor.RequestAction(ElephantAction.Eat);
+        int waited = 0;
+        while (motor.CurrentAction != ElephantAction.Eat && waited < Frames(3f)) { ActionStep(1f, 1); waited++; }
+        Check(motor.CurrentAction == ElephantAction.Eat, "Eat never started while W was held");
+        Check(Mathf.Abs(motor.Speed) <= motor.actionStartSpeed, $"Eat started while still moving at {motor.Speed:F2} m/s");
+        Vector3 eatSpot = motor.transform.position;
+        ActionStep(1f, Frames(1f));
+        Check(motor.ActionWeight > 0.99f && motor.CurrentAction == ElephantAction.Eat, "Held W interrupted eating");
+        Check(Vector3.Distance(eatSpot, motor.transform.position) < 0.02f, "Elephant drifted while eating");
+        ActionStep(1f, Frames(motor.eatClip.length));
+        Check(motor.CurrentAction == ElephantAction.None && motor.Speed > 0.5f, "Did not walk on after eating");
+        log.AppendLine($"eat: stopped in {waited * Dt:F2} s, ate {motor.eatClip.length:F1} s in place, walked on");
+
+        // A fresh key press interrupts a standing action.
+        ActionStep(0f, Frames(3f));
+        motor.RequestAction(ElephantAction.Trumpet);
+        ActionStep(0f, Frames(0.5f));
+        Check(motor.CurrentAction == ElephantAction.Trumpet, "Trumpet did not start from rest");
+        ActionStep(1f, Frames(0.5f));
+        Check(motor.CurrentAction == ElephantAction.None && motor.Speed > 0.1f, "W did not interrupt trumpet");
+        ActionStep(0f, Frames(2f));
+        log.AppendLine("trumpet: interrupted by a fresh W press");
+
+        // Drink and attack play through and return to idle.
+        foreach (var (kind, clip) in new[] { (ElephantAction.Drink, motor.drinkClip), (ElephantAction.Attack, motor.attackClip) })
+        {
+            motor.RequestAction(kind);
+            ActionStep(0f, 2);
+            Check(motor.CurrentAction == kind, $"{kind} did not start");
+            ActionStep(0f, Frames(clip.length + motor.actionFadeSeconds + 0.1f));
+            Check(motor.CurrentAction == ElephantAction.None && motor.ActionWeight < 0.01f, $"{kind} did not finish");
+        }
+        log.AppendLine("drink, attack: played through");
+
+        // Lie down, stay down, then get up when a movement key is pressed.
+        motor.RequestAction(ElephantAction.LieDown);
+        ActionStep(0f, Frames(motor.layClip.length + 0.2f));
+        Check(motor.CurrentAction == ElephantAction.Sleeping, $"Expected Sleeping after lying down, got {motor.CurrentAction}");
+        Vector3 bed = motor.transform.position;
+        ActionStep(0f, Frames(2f));
+        Check(motor.CurrentAction == ElephantAction.Sleeping, "Did not stay lying down");
+        ActionStep(1f, 1);
+        Check(motor.CurrentAction == ElephantAction.GettingUp, "W did not make the elephant get up");
+        ActionStep(1f, Frames(motor.getUpClip.length - motor.actionFadeSeconds - 0.1f));
+        Check(Vector3.Distance(bed, motor.transform.position) < 0.02f, "Moved before getting up finished");
+        ActionStep(1f, Frames(1.5f));
+        Check(motor.CurrentAction == ElephantAction.None && motor.Speed > 0.5f, "Did not walk away after getting up");
+        Check(maxActionStep < 0.1f, $"Action blend jumped {maxActionStep:F2} in one frame");
+        log.AppendLine($"lie down / sleep / get up: ok, max action blend step {maxActionStep:F3}");
+
         // No popping: weights always sum to one and never jump between frames.
         float maxDelta = 0f;
         for (int f = 0; f < weightHistory.Count; f++)
