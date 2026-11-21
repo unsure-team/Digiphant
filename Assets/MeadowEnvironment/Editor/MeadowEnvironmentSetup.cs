@@ -24,7 +24,8 @@ public static class MeadowEnvironmentSetup
     const string VendorWalkScene = PackFolder + "/Scenes/Scene_MeadowEnvironment_01_Summer.unity";
     const string VendorShowcaseScene = PackFolder + "/Scenes/Scene_MeadowEnvironment_05_Overview.unity";
     const string ForestWalkScene = "Assets/StyleHexForest/Scenes/StyleHex Forest Walk.unity";
-    const string ElephantMaterial = "Assets/Elephant/Materials/M_Elephant.mat";
+    const string ElephantMaterial = "Assets/StyleHexForest/Materials/Elephant StyleHex.mat";
+    const string OutlineMaterial = "Assets/StyleHexForest/Materials/Elephant Outline StyleHex.mat";
     // The summer path runs under low tree canopies, and the pack's foliage shaders have no see-through fade, so the
     // walk camera stays low and close (about 3 m up) instead of the forest's 9 m / 18 degree framing.
     const float WalkCameraPitch = 10f;
@@ -109,7 +110,7 @@ public static class MeadowEnvironmentSetup
         feet = ClearSpot(feet, forward);
         if (!transforms.Any(t => t.GetComponent<ForestElephantMotor>())) ImportPlayer(scene, feet, yaw, log);
         else PlacePlayer(feet, yaw);
-        UseRealisticElephant();
+        UseNprElephant();
         log.AppendLine($"{Path.GetFileNameWithoutExtension(scenePath)}: elephant at {feet} yaw {yaw:F0} on {FindGroundName(feet)}");
 
         // Only the elephant's follow camera renders and listens; the pack's free-fly camera is switched off.
@@ -167,17 +168,19 @@ public static class MeadowEnvironmentSetup
         return feet;
     }
 
-    // The forest's NPR elephant blows out to white under the meadow's bright sun, and retuning that shared material
-    // would change the forest scenes. The realistic URP elephant reads well here.
-    static void UseRealisticElephant()
+    // The same stylized NPR elephant as the StyleHex forest, with its outline. Its shader compresses the sun's
+    // brightness, so the meadow's much stronger sun does not wash it out. (Reruns also undo the earlier realistic swap.)
+    static void UseNprElephant()
     {
-        var realistic = AssetDatabase.LoadAssetAtPath<Material>(ElephantMaterial);
+        var skinMaterial = AssetDatabase.LoadAssetAtPath<Material>(ElephantMaterial);
+        var outlineMaterial = AssetDatabase.LoadAssetAtPath<Material>(OutlineMaterial);
         var motor = UnityEngine.Object.FindAnyObjectByType<ForestElephantMotor>(FindObjectsInactive.Include);
-        if (!realistic || !motor) return;
+        if (!skinMaterial || !outlineMaterial || !motor) return;
         foreach (SkinnedMeshRenderer skin in motor.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
-            if (skin.name.Contains("Outline")) { skin.gameObject.SetActive(false); continue; }
-            skin.sharedMaterials = Enumerable.Repeat(realistic, skin.sharedMaterials.Length).ToArray();
+            bool outline = skin.name.Contains("Outline");
+            skin.gameObject.SetActive(true);
+            skin.sharedMaterials = Enumerable.Repeat(outline ? outlineMaterial : skinMaterial, skin.sharedMaterials.Length).ToArray();
         }
     }
 
