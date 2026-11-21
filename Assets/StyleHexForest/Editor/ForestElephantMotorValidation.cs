@@ -203,20 +203,55 @@ public static class ForestElephantMotorValidation
             }
         }
 
-        // Eat while walking with W held: stops first, eats in place, then walks on.
+        // Eat on the move: the legs keep walking and turning while the neck, head and trunk eat.
+        Check(motor.eatWhileMoving && motor.UpperBodyBoneCount > 10, $"Upper-body eat mask has only {motor.UpperBodyBoneCount} bones");
+        float maxEatStep = 0f;
+        void EatStep(float steer, float throttle, int frames)
+        {
+            for (int i = 0; i < frames; i++)
+            {
+                float full = motor.FullBodyActionWeight, upper = motor.UpperBodyActionWeight;
+                Step(steer, throttle);
+                maxEatStep = Mathf.Max(maxEatStep, Mathf.Abs(motor.FullBodyActionWeight - full), Mathf.Abs(motor.UpperBodyActionWeight - upper));
+            }
+        }
         Step(0f, 1f, frames: Frames(2f));
         motor.RequestAction(ElephantAction.Eat);
-        int waited = 0;
-        while (motor.CurrentAction != ElephantAction.Eat && waited < Frames(3f)) { ActionStep(1f, 1); waited++; }
-        Check(motor.CurrentAction == ElephantAction.Eat, "Eat never started while W was held");
-        Check(Mathf.Abs(motor.Speed) <= motor.actionStartSpeed, $"Eat started while still moving at {motor.Speed:F2} m/s");
+        EatStep(0f, 1f, 1);
+        Check(motor.CurrentAction == ElephantAction.Eat && motor.Speed > motor.walkSpeed * 0.95f, "Eat did not start while walking");
+        EatStep(0f, 1f, Frames(1.5f));
+        Check(Mathf.Abs(motor.Speed - motor.walkSpeed) < 0.01f, $"Walking slowed to {motor.Speed:F2} m/s while eating");
+        Check(motor.UpperBodyActionWeight > 0.9f && motor.FullBodyActionWeight < 0.05f,
+            $"Walking eat weights: upper {motor.UpperBodyActionWeight:F2}, full {motor.FullBodyActionWeight:F2}");
+        Check(W(ForestElephantMotor.WalkSlot) > 0.95f, "Legs stopped walking while eating");
+        float yawBefore = motor.transform.eulerAngles.y;
+        EatStep(-1f, 1f, Frames(1f));
+        Check(motor.CurrentAction == ElephantAction.Eat && motor.YawRate < -motor.walkTurnSpeed * 0.9f, "Could not turn while eating");
+        Check(W(ForestElephantMotor.WalkLeftSlot) > 0.8f, "Walk-left legs not used while eating in a turn");
+        float walkTurned = Mathf.DeltaAngle(yawBefore, motor.transform.eulerAngles.y);
+        EatStep(0f, 0f, Frames(1.5f));
+        Check(motor.CurrentAction == ElephantAction.Eat && motor.FullBodyActionWeight > 0.9f,
+            $"Stopping did not move eating onto the whole body (full {motor.FullBodyActionWeight:F2})");
         Vector3 eatSpot = motor.transform.position;
-        ActionStep(1f, Frames(1f));
-        Check(motor.ActionWeight > 0.99f && motor.CurrentAction == ElephantAction.Eat, "Held W interrupted eating");
-        Check(Vector3.Distance(eatSpot, motor.transform.position) < 0.02f, "Elephant drifted while eating");
-        ActionStep(1f, Frames(motor.eatClip.length));
-        Check(motor.CurrentAction == ElephantAction.None && motor.Speed > 0.5f, "Did not walk on after eating");
-        log.AppendLine($"eat: stopped in {waited * Dt:F2} s, ate {motor.eatClip.length:F1} s in place, walked on");
+        yawBefore = motor.transform.eulerAngles.y;
+        EatStep(1f, 0f, Frames(1.5f));
+        float spotTurned = Mathf.DeltaAngle(yawBefore, motor.transform.eulerAngles.y);
+        Check(motor.CurrentAction == ElephantAction.Eat && spotTurned > 30f, $"Turned only {spotTurned:F0} degrees on the spot while eating");
+        Check(motor.UpperBodyActionWeight > 0.8f && W(ForestElephantMotor.TurnRightSlot) > 0.8f, "Turn-right legs not used while eating on the spot");
+        Check(Vector3.Distance(eatSpot, motor.transform.position) < 0.05f, "Turning on the spot while eating moved the elephant");
+        int eatGuard = 0;
+        while (motor.CurrentAction == ElephantAction.Eat && eatGuard++ < Frames(10f)) EatStep(0f, 0f, 1);
+        EatStep(0f, 0f, Frames(1f));
+        Check(motor.CurrentAction == ElephantAction.None && motor.ActionWeight < 0.01f && motor.UpperBodyActionWeight < 0.01f, "Eat did not finish");
+        Check(maxEatStep < 0.1f, $"Eat blend jumped {maxEatStep:F2} in one frame");
+        log.AppendLine($"eat on the move: walked at {motor.walkSpeed} m/s, turned {walkTurned:F0} deg walking and {spotTurned:F0} deg on the spot, max blend step {maxEatStep:F3}");
+
+        // A jump cancels eating.
+        motor.RequestAction(ElephantAction.Eat);
+        Step(0f, 0f, frames: Frames(0.5f));
+        Check(motor.CurrentAction == ElephantAction.Eat, "Eat did not start from rest");
+        Step(0f, 0f, jump: true, frames: Frames(1.5f));
+        Check(motor.CurrentAction == ElephantAction.None, "Jump did not stop eating");
 
         // A fresh key press interrupts a standing action.
         ActionStep(0f, Frames(3f));

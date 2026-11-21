@@ -102,6 +102,10 @@ public sealed class ForestElephantMotor : MonoBehaviour
     [Min(0.01f)] public float actionFadeSeconds = 0.35f;
     [Tooltip("Actions requested while moving wait until the elephant is slower than this.")]
     [Min(0f)] public float actionStartSpeed = 0.05f;
+    [Tooltip("Eat without stopping: while walking or turning, the legs keep walking and only the neck, head and trunk eat.")]
+    public bool eatWhileMoving = true;
+    [Tooltip("Seconds to blend eating between the whole body (standing) and the neck, head and trunk (moving).")]
+    [Min(0.01f)] public float eatBodyBlendSeconds = 0.3f;
 
     public bool IsGrounded { get; private set; }
     public Vector3 Velocity { get; private set; }
@@ -112,8 +116,16 @@ public sealed class ForestElephantMotor : MonoBehaviour
     public float GaitPhase => gaitPhase;
     public ElephantAction CurrentAction => action;
     public ElephantAction PendingAction => pendingAction;
-    /// <summary>Overall weight of action clips against locomotion, 0 to 1.</summary>
+    /// <summary>Overall weight of the playing action, 0 to 1, whether whole-body or upper-body.</summary>
     public float ActionWeight => actionWeight;
+    /// <summary>Weight of action clips on the whole body (legs included) against locomotion.</summary>
+    public float FullBodyActionWeight => fullBodyWeight;
+    /// <summary>Weight of the eat clip on the neck, head and trunk only, used while eating on the move.</summary>
+    public float UpperBodyActionWeight => upperBodyWeight;
+    /// <summary>True while the current action lets the elephant keep walking and turning.</summary>
+    public bool ActionAllowsMovement => AllowsMovement(action);
+    /// <summary>Number of bones driven by the eat clip while moving (neck and everything below it).</summary>
+    public int UpperBodyBoneCount { get; private set; }
     public int JumpCount { get; private set; }
     public int RespawnCount { get; private set; }
     public float PeakJumpHeight { get; private set; }
@@ -160,6 +172,11 @@ public sealed class ForestElephantMotor : MonoBehaviour
     private ElephantAction action;
     private ElephantAction pendingAction;
     private float actionWeight;
+    private float fullBodyWeight;
+    private float upperBodyWeight;
+    private float eatMoving;
+    private AnimationLayerMixerPlayable layerMixer;
+    private AnimationClipPlayable upperEatPlayable;
     private bool wasHoldingMove;
     private Vector3 motionLocalPosition;
     private Quaternion motionLocalRotation;
@@ -264,6 +281,11 @@ public sealed class ForestElephantMotor : MonoBehaviour
             steer = throttle = 0f;
             jump = run = false;
         }
+        else if (AllowsMovement(action))
+        {
+            // Eating on the move: keep walking and turning. Only a jump stops it.
+            if (jump) action = ElephantAction.None;
+        }
         else if (action != ElephantAction.None)
         {
             if (startedMoving) action = ElephantAction.None;
@@ -271,8 +293,13 @@ public sealed class ForestElephantMotor : MonoBehaviour
         }
         else if (startedMoving) pendingAction = ElephantAction.None;
 
-        // A requested action waits for the elephant to come to rest so the feet do not slide.
-        if (pendingAction != ElephantAction.None)
+        // Eating on the move starts straight away; other actions wait for the elephant to come to rest.
+        if (pendingAction != ElephantAction.None && AllowsMovement(pendingAction) && grounded)
+        {
+            StartAction(pendingAction);
+            pendingAction = ElephantAction.None;
+        }
+        else if (pendingAction != ElephantAction.None)
         {
             steer = throttle = 0f;
             jump = false;
@@ -356,6 +383,8 @@ public sealed class ForestElephantMotor : MonoBehaviour
         }
     }
 
+    private bool AllowsMovement(ElephantAction a) => a == ElephantAction.Eat && eatWhileMoving;
+
     private float CurrentMaxTurn()
     {
         float forward = Mathf.Max(0f, speed);
@@ -383,7 +412,7 @@ public sealed class ForestElephantMotor : MonoBehaviour
         IsGrounded = false;
         trackingJump = false;
         action = pendingAction = ElephantAction.None;
-        actionWeight = 0f;
+        actionWeight = fullBodyWeight = upperBodyWeight = eatMoving = 0f;
         System.Array.Clear(actionWeights, 0, actionWeights.Length);
         if (wasEnabled) character.enabled = true;
         RespawnCount++;
@@ -455,12 +484,47 @@ public sealed class ForestElephantMotor : MonoBehaviour
         animationGraph.Connect(actionMixer, 0, rootMixer, 1);
         rootMixer.SetInputWeight(0, 1f);
         rootMixer.SetInputWeight(1, 0f);
-        idleTime = gaitPhase = turnPhase = actionWeight = 0f;
+
+        // Layer 1 overrides only the neck, head and trunk with the eat clip, for eating on the move.
+        layerMixer = AnimationLayerMixerPlayable.Create(animationGraph, 2);
+        animationGraph.Connect(rootMixer, 0, layerMixer, 0);
+        layerMixer.SetInputWeight(0, 1f);
+        layerMixer.SetInputWeight(1, 0f);
+        AvatarMask upperMask = BuildUpperBodyMask(bones);
+        if (eatClip && upperMask)
+        {
+            upperEatPlayable = AnimationClipPlayable.Create(animationGraph, eatClip);
+            upperEatPlayable.SetApplyFootIK(false);
+            animationGraph.Connect(upperEatPlayable, 0, layerMixer, 1);
+            layerMixer.SetLayerMaskFromAvatarMask(1, upperMask);
+        }
+        idleTime = gaitPhase = turnPhase = actionWeight = fullBodyWeight = upperBodyWeight = eatMoving = 0f;
         System.Array.Clear(actionWeights, 0, actionWeights.Length);
         action = pendingAction = ElephantAction.None;
         AnimationPlayableOutput output = AnimationPlayableOutput.Create(animationGraph, "Elephant gait", elephantAnimator);
-        output.SetSourcePlayable(rootMixer);
+        output.SetSourcePlayable(layerMixer);
         animationGraph.Play();
+    }
+
+    // Neck and everything below it (head, trunk, ears, jaw, tusks), as paths relative to the animator.
+    private AvatarMask BuildUpperBodyMask(Transform[] bones)
+    {
+        Transform neck = System.Array.Find(bones, b => b.name == "elephant_Neck_bone");
+        UpperBodyBoneCount = 0;
+        if (!neck) return null;
+        Transform root = elephantAnimator.transform;
+        var mask = new AvatarMask { transformCount = bones.Length };
+        for (int i = 0; i < bones.Length; i++)
+        {
+            Transform bone = bones[i];
+            string path = bone == root ? "" : bone.name;
+            for (Transform t = bone.parent; t && t != root; t = t.parent) path = t.name + "/" + path;
+            bool upper = bone == neck || bone.IsChildOf(neck);
+            mask.SetTransformPath(i, path);
+            mask.SetTransformActive(i, upper);
+            if (upper) UpperBodyBoneCount++;
+        }
+        return mask;
     }
 
     /// <summary>Blend weights the mixer moves toward for a signed speed and a turn amount in [-1, 1].</summary>
@@ -557,20 +621,36 @@ public sealed class ForestElephantMotor : MonoBehaviour
             sum += actionWeights[i];
         }
         actionWeight = Mathf.Clamp01(sum);
+
+        // While walking or turning, eating moves off the legs onto the neck, head and trunk.
+        float moving = Mathf.Clamp01(Mathf.Max(Mathf.Abs(speed) / Mathf.Max(0.01f, walkSpeed * 0.5f),
+            Mathf.Abs(yawRate) / Mathf.Max(1f, inPlaceTurnSpeed * 0.5f)));
+        if (!upperEatPlayable.IsValid() || !eatWhileMoving) moving = 0f;
+        eatMoving = Mathf.Lerp(eatMoving, moving, Smoothing(eatBodyBlendSeconds, dt));
+        float eatFull = actionWeights[EatSlot] * (1f - eatMoving);
+        float fullSum = sum - actionWeights[EatSlot] + eatFull;
+        fullBodyWeight = Mathf.Clamp01(fullSum);
+        upperBodyWeight = upperEatPlayable.IsValid() ? actionWeights[EatSlot] * eatMoving : 0f;
         for (int i = 0; i < ActionSlotCount; i++)
         {
             if (!actionClips[i]) continue;
             actionPlayables[i].SetTime(actionTimes[i]);
-            actionMixer.SetInputWeight(i, sum > 0.0001f ? actionWeights[i] / sum : 0f);
+            float w = i == EatSlot ? eatFull : actionWeights[i];
+            actionMixer.SetInputWeight(i, fullSum > 0.0001f ? w / fullSum : 0f);
         }
-        rootMixer.SetInputWeight(0, 1f - actionWeight);
-        rootMixer.SetInputWeight(1, actionWeight);
+        rootMixer.SetInputWeight(0, 1f - fullBodyWeight);
+        rootMixer.SetInputWeight(1, fullBodyWeight);
+        if (upperEatPlayable.IsValid())
+        {
+            upperEatPlayable.SetTime(actionTimes[EatSlot]);
+            layerMixer.SetInputWeight(1, upperBodyWeight);
+        }
     }
 
     // The clips only curve the body slightly, so add a sideways bend from hips to head and a lean into the turn.
     private void ApplyBodyBend()
     {
-        float scale = 1f - actionWeight;
+        float scale = 1f - fullBodyWeight;
         float bend = turnAmount * maxBodyBend * scale;
         float lean = -turnAmount * maxBodyLean * Mathf.Clamp01(Mathf.Max(0f, speed) / runSpeed) * scale;
         if (Mathf.Abs(bend) < 0.01f && Mathf.Abs(lean) < 0.01f) return;
@@ -599,7 +679,7 @@ public sealed class ForestElephantMotor : MonoBehaviour
             $"{turnLeftKey} / {turnRightKey}   turn left / right\n" +
             $"{runKey} + {forwardKey}   run\n" +
             $"{jumpKey}   jump\n" +
-            $"{eatKey}   eat\n" +
+            $"{eatKey}   eat (can walk and turn)\n" +
             $"{drinkKey}   drink\n" +
             $"{trumpetKey}   trumpet\n" +
             $"{attackKey}   attack\n" +

@@ -192,7 +192,9 @@ public sealed class ForestElephantCamera : MonoBehaviour
     private void UpdateAction(float dt)
     {
         ElephantAction current = motor ? motor.CurrentAction : ElephantAction.None;
-        bool active = current != ElephantAction.None;
+        // Eating on the move: keep following from behind while walking forward, frame the face when stopped.
+        bool active = current != ElephantAction.None &&
+                      !(motor.ActionAllowsMovement && motor.Speed > followMinSpeed);
         if (active && !actionActive)
         {
             // Pick the side the camera is already closer to, so the swing is as short as possible.
