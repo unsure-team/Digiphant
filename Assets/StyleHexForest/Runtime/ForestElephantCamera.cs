@@ -86,7 +86,7 @@ public sealed class ForestElephantCamera : MonoBehaviour
     [Tooltip("Whole trees, rocks and bushes (Forest Toon materials) that block the view of the elephant turn see-through.")]
     public bool fadeOccluders = true;
     [Tooltip("Opacity of a blocking object (0 = hidden). Drawn with a fine dither pattern.")]
-    [Range(0f, 1f)] public float fadeMinOpacity = 0.3f;
+    [Range(0f, 1f)] public float fadeMinOpacity = 0.45f;
     [Tooltip("Seconds to fade out or back in.")]
     [Min(0.01f)] public float fadeTime = 0.25f;
     [Tooltip("An object stays faded this long after it stops blocking, so it does not flicker at the edge.")]
@@ -230,13 +230,14 @@ public sealed class ForestElephantCamera : MonoBehaviour
         public float opacity = 1f;
         public float lastBlocked = float.NegativeInfinity;
         public bool applied;
+        public Material[][] originals;                       // each renderer's own materials while faded
+        public readonly Dictionary<Material, Material> clones = new Dictionary<Material, Material>();
     }
     private readonly List<FadeGroup> fadeGroups = new List<FadeGroup>();
     private readonly Dictionary<Renderer, FadeGroup> rendererGroups = new Dictionary<Renderer, FadeGroup>();
     private readonly Dictionary<Collider, FadeGroup> colliderGroups = new Dictionary<Collider, FadeGroup>();
     private readonly List<FadeGroup> activeFades = new List<FadeGroup>();
     private readonly Vector3[] samplePoints = new Vector3[5];
-    private MaterialPropertyBlock fadeBlock;
     private bool occludersBuilt;
 
     private void OnEnable() => SnapToTarget();
@@ -297,6 +298,7 @@ public sealed class ForestElephantCamera : MonoBehaviour
     public void RefreshOccluders()
     {
         ClearFades();
+        DestroyFadeCopies();
         fadeGroups.Clear();
         rendererGroups.Clear();
         colliderGroups.Clear();
@@ -619,23 +621,59 @@ public sealed class ForestElephantCamera : MonoBehaviour
         group.lastBlocked = clock;
     }
 
+    // A faded object swaps to its own copies of its materials with _ObjectFade lowered, and swaps back once opaque.
+    // Copies keep the same shader variant and stay on the SRP Batcher. (A MaterialPropertyBlock would take the
+    // renderer off the SRP Batcher onto a variant that may still be compiling, which shows as a cyan flash in the editor.)
     private void ApplyFade(FadeGroup group)
     {
-        fadeBlock ??= new MaterialPropertyBlock();
         bool faded = group.opacity < 0.999f;
-        if (!faded && !group.applied) return;
-        foreach (Renderer renderer in group.renderers)
+        if (faded && !group.applied)
         {
-            if (!renderer) continue;
-            if (faded)
+            group.originals = new Material[group.renderers.Count][];
+            for (int r = 0; r < group.renderers.Count; r++)
             {
-                fadeBlock.Clear();
-                fadeBlock.SetFloat(ObjectFadeId, group.opacity);
-                renderer.SetPropertyBlock(fadeBlock);
+                Renderer renderer = group.renderers[r];
+                if (!renderer) continue;
+                Material[] own = renderer.sharedMaterials;
+                group.originals[r] = own;
+                var swapped = new Material[own.Length];
+                for (int m = 0; m < own.Length; m++) swapped[m] = FadedCopy(group, own[m]);
+                renderer.sharedMaterials = swapped;
             }
-            else renderer.SetPropertyBlock(null); // back on the SRP Batcher path
+            group.applied = true;
         }
-        group.applied = faded;
+        if (faded)
+        {
+            foreach (Material copy in group.clones.Values) copy.SetFloat(ObjectFadeId, group.opacity);
+        }
+        else if (group.applied)
+        {
+            for (int r = 0; r < group.renderers.Count; r++)
+                if (group.renderers[r] && group.originals[r] != null) group.renderers[r].sharedMaterials = group.originals[r];
+            group.originals = null;
+            group.applied = false;
+        }
+    }
+
+    private static Material FadedCopy(FadeGroup group, Material original)
+    {
+        if (!original || !original.HasProperty(ObjectFadeId)) return original;
+        if (!group.clones.TryGetValue(original, out Material copy))
+        {
+            copy = new Material(original) { name = original.name + " (see-through)", hideFlags = HideFlags.DontSave };
+            group.clones.Add(original, copy);
+        }
+        return copy;
+    }
+
+    private void DestroyFadeCopies()
+    {
+        foreach (FadeGroup group in fadeGroups)
+        {
+            foreach (Material copy in group.clones.Values)
+                if (copy) { if (Application.isPlaying) Destroy(copy); else DestroyImmediate(copy); }
+            group.clones.Clear();
+        }
     }
 
     private void ClearFades()
@@ -799,6 +837,12 @@ public sealed class ForestElephantCamera : MonoBehaviour
         if (focused) return;
         ReleaseCursor();
         suppressUntilRelease = true;
+    }
+
+    private void OnDestroy()
+    {
+        ClearFades();
+        DestroyFadeCopies();
     }
 
     private void OnDisable()

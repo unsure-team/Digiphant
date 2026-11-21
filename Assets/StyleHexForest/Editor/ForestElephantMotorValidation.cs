@@ -530,7 +530,7 @@ public static class ForestElephantMotorValidation
         float wantedDistance = cam.EffectiveDistance;
         CamStep(0f, 0f, Frames(0.6f));
         Check(Mathf.Abs(cam.PlacedDistance - wantedDistance) < 0.05f, $"Tree pushed the camera in: {cam.PlacedDistance:F2} of {wantedDistance:F2} m");
-        Check(Mathf.Abs(cam.FadeOpacityOf(leafRenderer) - cam.fadeMinOpacity) < 0.01f && leafRenderer.HasPropertyBlock(),
+        Check(Mathf.Abs(cam.FadeOpacityOf(leafRenderer) - cam.fadeMinOpacity) < 0.01f && leafRenderer.sharedMaterial != leavesMaterial && leafRenderer.sharedMaterial.shader == leavesMaterial.shader,
             $"Blocking tree opacity {cam.FadeOpacityOf(leafRenderer):F2}, expected {cam.fadeMinOpacity}");
         cam.collideWithFadeable = true;
         CamStep(0f, 0f, 2);
@@ -545,7 +545,8 @@ public static class ForestElephantMotorValidation
             maxOutStep = Mathf.Max(maxOutStep, cam.PlacedDistance - lastPlaced);
             lastPlaced = cam.PlacedDistance;
         }
-        Check(cam.FadeOpacityOf(leafRenderer) == 1f && !leafRenderer.HasPropertyBlock(), "Tree did not fade back in after it stopped blocking");
+        Check(cam.FadeOpacityOf(leafRenderer) == 1f && leafRenderer.sharedMaterial == leavesMaterial && !leafRenderer.HasPropertyBlock(),
+            "Tree did not fade back in (and get its own material back) after it stopped blocking");
         Check(maxOutStep < 0.3f, $"Camera jumped {maxOutStep:F2} m in one frame moving back out");
         log.AppendLine($"see-through: whole tree faded to {cam.fadeMinOpacity}, camera kept {wantedDistance:F1} m through it, eased out (max {maxOutStep:F2} m/frame)");
 
