@@ -17,6 +17,10 @@ Shader "NPR Explorer/Elephant StyleHex"
         _ShadowColor ("Shadow Band Color", Color) = (0.56, 0.62, 0.76, 1)
         _MidColor ("Middle Band Color", Color) = (0.83, 0.86, 0.90, 1)
         _LightColor ("Light Band Color", Color) = (1, 0.98, 0.92, 1)
+        // Keeps the bands readable under any sun: the light's colour is kept, but its brightness only counts along a
+        // soft curve around the reference (the StyleHex forest sun: linear luminance 1.031). 1 = fully physical, 0 = ignore.
+        _LightReference ("Reference Light Luminance", Float) = 1.031
+        _LightIntensityResponse ("Light Intensity Response", Range(0, 1)) = 0.25
         _ShadowThreshold ("Shadow To Middle Threshold", Range(0, 1)) = 0.38
         _LightThreshold ("Middle To Light Threshold", Range(0, 1)) = 0.70
         _BandSoftness ("Band Edge Softness", Range(0.001, 0.3)) = 0.11
@@ -55,6 +59,8 @@ Shader "NPR Explorer/Elephant StyleHex"
             float4 _ShadowColor;
             float4 _MidColor;
             float4 _LightColor;
+            float _LightReference;
+            float _LightIntensityResponse;
             float4 _BounceColor;
             float4 _RimColor;
             float4 _IvoryColor;
@@ -174,9 +180,15 @@ Shader "NPR Explorer/Elephant StyleHex"
                 half3 ambient = SampleSH(normalWS) * _AmbientStrength;
                 // Green bounce from the forest floor on down-facing skin (belly, under the trunk).
                 ambient += _BounceColor.rgb * saturate(-normalWS.y) * _BounceStrength;
-                half3 color = albedo * (bands * mainLight.color * mainLight.distanceAttenuation + ambient);
+                // Light colour with its brightness compressed toward the reference, so a much brighter sun lifts the
+                // bands a little instead of washing them out (the forest sun maps to itself).
+                half3 lightRGB = mainLight.color * mainLight.distanceAttenuation;
+                half lightLum = max(Luminance(lightRGB), 1e-4h);
+                half reference = max(_LightReference, 1e-3h);
+                half3 lightTint = lightRGB * (reference * pow(lightLum / reference, _LightIntensityResponse) / lightLum);
+                half3 color = albedo * (bands * lightTint + ambient);
                 half rim = pow(saturate(1.0h - dot(normalWS, viewDir)), _RimPower) * smoothstep(0.35h, 0.8h, wrapped) * mainLight.shadowAttenuation;
-                color += _RimColor.rgb * mainLight.color * rim * _RimStrength * (1.0h - tuskMask);
+                color += _RimColor.rgb * lightTint * rim * _RimStrength * (1.0h - tuskMask);
                 color = MixFog(color, input.fogFactor);
                 return half4(color, 1);
             }
