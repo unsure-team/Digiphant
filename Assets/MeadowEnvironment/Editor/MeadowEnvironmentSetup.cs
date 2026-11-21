@@ -196,8 +196,8 @@ public static class MeadowEnvironmentSetup
         }
         // Darker, richer body and deeper shadow band than the pale forest elephant, to sit with the meadow's
         // saturated painted colours.
-        material.SetColor("_GradientTop", new Color(0.58f, 0.56f, 0.55f));
-        material.SetColor("_GradientBottom", new Color(0.40f, 0.39f, 0.41f));
+        material.SetColor("_GradientTop", new Color(0.64f, 0.62f, 0.61f));
+        material.SetColor("_GradientBottom", new Color(0.46f, 0.45f, 0.47f));
         material.SetColor("_ShadowColor", new Color(0.50f, 0.55f, 0.70f));
         material.SetColor("_MidColor", new Color(0.80f, 0.83f, 0.88f));
         material.SetFloat("_TextureStrength", 0.6f);
