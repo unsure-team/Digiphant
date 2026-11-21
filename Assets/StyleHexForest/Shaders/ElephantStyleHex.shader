@@ -29,10 +29,12 @@ Shader "NPR Explorer/Elephant StyleHex"
         _RimPower ("Rim Tightness", Range(1, 12)) = 3.5
         _FeatureRetention ("Retain Eyes And Ivory", Range(0, 1)) = 1
         _IvoryColor ("Ivory Color", Color) = (0.97, 0.93, 0.80, 1)
-        _EyeRectA ("First Eye Atlas Bounds", Vector) = (0.005, 0.001, 0.15, 0.14)
-        _EyeRectB ("Second Eye Atlas Bounds", Vector) = (0.85, 0.001, 0.998, 0.14)
-        _TuskRectA ("First Tusk Atlas Bounds", Vector) = (0.005, 0.16, 0.14, 0.49)
-        _TuskRectB ("Second Tusk Atlas Bounds", Vector) = (0.86, 0.16, 0.998, 0.49)
+        // Bounds hug the eye and tusk UV islands. Wider rects also catch leg and toe triangles
+        // that share the atlas edges (r_Toe in EyeB, l/r_Radius in the tusk rects).
+        _EyeRectA ("First Eye Atlas Bounds", Vector) = (0.013, 0.007, 0.143, 0.136)
+        _EyeRectB ("Second Eye Atlas Bounds", Vector) = (0.864, 0.005, 0.994, 0.135)
+        _TuskRectA ("First Tusk Atlas Bounds", Vector) = (0.012, 0.166, 0.13, 0.478)
+        _TuskRectB ("Second Tusk Atlas Bounds", Vector) = (0.875, 0.163, 0.991, 0.472)
     }
 
     SubShader
