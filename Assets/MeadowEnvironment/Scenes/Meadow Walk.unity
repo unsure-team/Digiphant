@@ -225774,7 +225774,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a768328f3cd63432a85dcfe938bd1e98, type: 2}
+  - {fileID: 2100000, guid: aee3492aed7c0447c9baed152ccc8200, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -370108,7 +370108,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1856673928
 Transform:
   m_ObjectHideFlags: 0

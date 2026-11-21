@@ -24,8 +24,9 @@ public static class MeadowEnvironmentSetup
     const string VendorWalkScene = PackFolder + "/Scenes/Scene_MeadowEnvironment_01_Summer.unity";
     const string VendorShowcaseScene = PackFolder + "/Scenes/Scene_MeadowEnvironment_05_Overview.unity";
     const string ForestWalkScene = "Assets/StyleHexForest/Scenes/StyleHex Forest Walk.unity";
-    const string ElephantMaterial = "Assets/StyleHexForest/Materials/Elephant StyleHex.mat";
-    const string OutlineMaterial = "Assets/StyleHexForest/Materials/Elephant Outline StyleHex.mat";
+    const string ForestElephantMaterial = "Assets/StyleHexForest/Materials/Elephant StyleHex.mat";
+    public const string MeadowElephantMaterial = LevelFolder + "/Materials/Elephant StyleHex Meadow.mat";
+    const string ElephantNormalMap = "Assets/Elephant/Textures/Elephant_N.png";
     // The summer path runs under low tree canopies, and the pack's foliage shaders have no see-through fade, so the
     // walk camera stays low and close (about 3 m up) instead of the forest's 9 m / 18 degree framing.
     const float WalkCameraPitch = 10f;
@@ -168,20 +169,47 @@ public static class MeadowEnvironmentSetup
         return feet;
     }
 
-    // The same stylized NPR elephant as the StyleHex forest, with its outline. Its shader compresses the sun's
-    // brightness, so the meadow's much stronger sun does not wash it out. (Reruns also undo the earlier realistic swap.)
+    // The StyleHex NPR elephant, tuned for the meadow: the meadow's painted props and trees carry visible texture and
+    // no outlines, so this copy shows the skin texture and its wrinkles (normal map folded into the light bands) and
+    // the outline is switched off. The forest material is left as it is.
     static void UseNprElephant()
     {
-        var skinMaterial = AssetDatabase.LoadAssetAtPath<Material>(ElephantMaterial);
-        var outlineMaterial = AssetDatabase.LoadAssetAtPath<Material>(OutlineMaterial);
+        Material material = MeadowElephantMaterialAsset();
         var motor = UnityEngine.Object.FindAnyObjectByType<ForestElephantMotor>(FindObjectsInactive.Include);
-        if (!skinMaterial || !outlineMaterial || !motor) return;
+        if (!material || !motor) return;
         foreach (SkinnedMeshRenderer skin in motor.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
-            bool outline = skin.name.Contains("Outline");
+            if (skin.name.Contains("Outline")) { skin.gameObject.SetActive(false); continue; }
             skin.gameObject.SetActive(true);
-            skin.sharedMaterials = Enumerable.Repeat(outline ? outlineMaterial : skinMaterial, skin.sharedMaterials.Length).ToArray();
+            skin.sharedMaterials = Enumerable.Repeat(material, skin.sharedMaterials.Length).ToArray();
         }
+    }
+
+    static Material MeadowElephantMaterialAsset()
+    {
+        var material = AssetDatabase.LoadAssetAtPath<Material>(MeadowElephantMaterial);
+        if (!material)
+        {
+            EnsureFolder(Path.GetDirectoryName(MeadowElephantMaterial).Replace('\\', '/'));
+            if (!AssetDatabase.CopyAsset(ForestElephantMaterial, MeadowElephantMaterial)) return null;
+            material = AssetDatabase.LoadAssetAtPath<Material>(MeadowElephantMaterial);
+        }
+        // Darker, richer body and deeper shadow band than the pale forest elephant, to sit with the meadow's
+        // saturated painted colours.
+        material.SetColor("_GradientTop", new Color(0.58f, 0.56f, 0.55f));
+        material.SetColor("_GradientBottom", new Color(0.40f, 0.39f, 0.41f));
+        material.SetColor("_ShadowColor", new Color(0.50f, 0.55f, 0.70f));
+        material.SetColor("_MidColor", new Color(0.80f, 0.83f, 0.88f));
+        material.SetFloat("_TextureStrength", 0.6f);
+        material.SetFloat("_TextureMipBias", 0.75f);
+        material.SetFloat("_TextureColorMix", 0.2f);
+        material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(ElephantNormalMap));
+        material.SetFloat("_BumpScale", 1.2f);
+        material.SetFloat("_NormalDetailInfluence", 0.6f);
+        material.SetFloat("_NormalSmoothing", 0.15f);
+        EditorUtility.SetDirty(material);
+        AssetDatabase.SaveAssets();
+        return material;
     }
 
     static void PlacePlayer(Vector3 feet, float yaw)
