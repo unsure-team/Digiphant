@@ -45,6 +45,7 @@ Shader "NPR Explorer/Forest Toon"
         _BlendNoise ("Terrain Blend Noise", 2D) = "gray" {}
         _BlendNoiseTiling ("Terrain Blend Noise Tiling", Float) = 0.15
         _FadeOccluder ("Fade When Blocking Elephant (0/1)", Float) = 1
+        [HideInInspector] _ObjectFade ("Object Fade (set per renderer by the elephant camera)", Range(0, 1)) = 1
     }
 
     SubShader
@@ -101,12 +102,9 @@ Shader "NPR Explorer/Forest Toon"
             float _ShadowStrength;
             float _AmbientStrength;
             float _FadeOccluder;
+            float _ObjectFade;
         CBUFFER_END
 
-        // Set by ForestElephantCamera: xyz = point to keep visible, w = on (1) / off (0).
-        float4 _ElephantFadeCenter;
-        // x = radius in metres, y = opacity at the centre, z = depth margin in metres.
-        float4 _ElephantFadeParams;
         static const float ForestBayer4x4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
 
         struct ForestAttributes
@@ -164,24 +162,14 @@ Shader "NPR Explorer/Forest Toon"
             #endif
         }
 
-        // Screen-door fade for anything between the camera and the elephant, inside a soft circle around it.
-        // Dithering keeps the material opaque, so depth, sorting and the SRP Batcher are unaffected.
+        // Whole-object see-through: ForestElephantCamera lowers _ObjectFade (via a property block) on every renderer
+        // of a tree or rock that blocks the elephant. Dithering keeps the material opaque, so depth and sorting stay right.
         void ElephantOccluderClip(float3 positionWS, float4 positionCS)
         {
-            if (_FadeOccluder <= 0 || _ElephantFadeCenter.w <= 0) return;
-            float3 fragV = TransformWorldToView(positionWS);
-            float3 centerV = TransformWorldToView(_ElephantFadeCenter.xyz);
-            float fragDepth = -fragV.z;
-            float centerDepth = -centerV.z;
-            if (centerDepth <= 0.1 || fragDepth <= 0.01) return;
-            float inFront = saturate(centerDepth - _ElephantFadeParams.z - fragDepth);
-            float2 offset = fragV.xy / fragDepth - centerV.xy / centerDepth;
-            float radius = _ElephantFadeParams.x / centerDepth;
-            float inside = 1 - smoothstep(radius * 0.55, radius, length(offset));
-            float opacity = lerp(1, _ElephantFadeParams.y, inside * inFront * _ElephantFadeCenter.w);
+            if (_ObjectFade >= 0.999) return;
             uint2 pixel = (uint2)positionCS.xy % 4;
             float threshold = (ForestBayer4x4[pixel.y * 4 + pixel.x] + 0.5) / 16.0;
-            clip(opacity - threshold);
+            clip(_ObjectFade - threshold);
         }
 
         half3 ForestAlbedo(ForestVaryings input)
