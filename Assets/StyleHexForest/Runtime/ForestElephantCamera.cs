@@ -41,13 +41,34 @@ public sealed class ForestElephantCamera : MonoBehaviour
     [Tooltip("Swing the camera behind the elephant while it walks forward. Standing, turning on the spot " +
              "and walking backward leave the camera where it is.")]
     public bool followHeading = true;
-    [Min(0.01f)] public float headingFollowTime = 0.6f;
+    [Tooltip("Follow time while walking. Slower feels calmer.")]
+    [Min(0.01f)] public float headingFollowTime = 0.9f;
+    [Tooltip("Follow time at full run, so the camera keeps up and shows what is ahead.")]
+    [Min(0.01f)] public float runFollowTime = 0.4f;
     [Tooltip("Follow time used when the camera has to swing a long way (e.g. from the front back to behind).")]
     [Min(0.01f)] public float headingReturnTime = 1.2f;
     [Tooltip("Forward speed (m/s) above which the camera follows the heading.")]
     [Min(0f)] public float followMinSpeed = 0.15f;
     [Tooltip("Seconds after a manual orbit before the camera starts following the heading again.")]
     [Min(0f)] public float manualOrbitHold = 2f;
+    [Tooltip("Small heading changes inside this many degrees do not move the camera, so small steering corrections stay steady.")]
+    [Range(0f, 45f)] public float followDeadZone = 15f;
+    [Tooltip("After walking this long without turning, the camera recentres even inside the dead zone.")]
+    [Min(0f)] public float recenterDelay = 1f;
+
+    [Header("Turning look-ahead")]
+    [Tooltip("At a full walking or running turn, the camera trails the heading by this many degrees, showing the inside of the bend.")]
+    [Range(0f, 40f)] public float turnLagAngle = 12f;
+    [Tooltip("At a full turn, the look-at point shifts this far toward the turn, leaving room on screen for where the elephant is going.")]
+    [Min(0f)] public float turnLookAhead = 1.5f;
+    [Min(0.01f)] public float lookAheadSmoothTime = 0.5f;
+
+    [Header("Running")]
+    [Tooltip("Extra distance at full run.")]
+    [Min(0f)] public float runExtraDistance = 1.3f;
+    [Tooltip("Extra field of view (degrees) at full run.")]
+    [Range(0f, 20f)] public float runExtraFov = 6f;
+    [Min(0.01f)] public float runBlendTime = 0.6f;
 
     [Header("Zoom")]
     [Min(1f)] public float minDistance = 4f;
@@ -74,6 +95,15 @@ public sealed class ForestElephantCamera : MonoBehaviour
     public float TargetDistance => targetDistance;
     public float ActionBlend => actionBlend;
     public float EffectivePitch => Mathf.Lerp(pitch, framing.pitch, actionBlend);
+    /// <summary>Camera distance this frame before collision, including zoom, run pull-back and action framing.</summary>
+    public float EffectiveDistance => Mathf.Lerp(currentDistance > 0f ? currentDistance : distance, framing.distance, actionBlend)
+                                      + runExtraDistance * runAmount * (1f - actionBlend);
+    /// <summary>How far, in metres, the look-at point is shifted toward the elephant's right (negative: left).</summary>
+    public float LookAheadOffset => lookAhead;
+    /// <summary>0 at walking speed or slower, 1 at full run, smoothed.</summary>
+    public float RunAmount => runAmount;
+    /// <summary>True while the camera is swinging back behind the elephant.</summary>
+    public bool Following => following;
     public string HintText =>
 #if ENABLE_INPUT_SYSTEM
         $"Mouse wheel   zoom camera\n{actionCameraKey}   action camera {(actionCamera ? "on" : "off")}";
@@ -103,6 +133,16 @@ public sealed class ForestElephantCamera : MonoBehaviour
     private bool actionActive;
     private bool actionOverridden;
     private bool returnBehind;
+    private bool following;
+    private float lastFollowGoal;
+    private bool hasFollowGoal;
+    private float straightTime;
+    private float lookAhead;
+    private float lookAheadVelocity;
+    private float runAmount;
+    private float runVelocity;
+    private Camera cam;
+    private float baseFov = -1f;
 
     private void OnEnable() => SnapToTarget();
 
@@ -118,7 +158,11 @@ public sealed class ForestElephantCamera : MonoBehaviour
         targetDistance = currentDistance = Mathf.Clamp(distance, minDistance, Mathf.Max(minDistance, maxDistance));
         distanceVelocity = 0f;
         actionBlend = actionBlendVelocity = 0f;
-        actionActive = actionOverridden = returnBehind = false;
+        actionActive = actionOverridden = returnBehind = following = hasFollowGoal = false;
+        straightTime = lookAhead = lookAheadVelocity = runAmount = runVelocity = 0f;
+        if (!cam) cam = GetComponent<Camera>();
+        if (cam && baseFov < 0f) baseFov = cam.fieldOfView;
+        if (cam) cam.fieldOfView = baseFov;
         lastManualOrbit = float.NegativeInfinity;
         initialized = true;
         PlaceCamera();
@@ -142,9 +186,10 @@ public sealed class ForestElephantCamera : MonoBehaviour
         UpdateOrbit(orbitHeld, orbitDelta);
         UpdateZoom(dt, scroll);
         UpdateAction(dt);
+        UpdateMotionFraming(dt);
         UpdateYaw(dt);
         float height = Mathf.Lerp(targetOffset.y, framing.height, actionBlend);
-        Vector3 offset = new Vector3(targetOffset.x, height, targetOffset.z);
+        Vector3 offset = new Vector3(targetOffset.x, height, targetOffset.z) + target.right * (lookAhead * (1f - actionBlend));
         pivot = Vector3.SmoothDamp(pivot, target.position + offset, ref followVelocity,
             followSmoothTime, Mathf.Infinity, dt);
         PlaceCamera();
@@ -225,13 +270,51 @@ public sealed class ForestElephantCamera : MonoBehaviour
             yaw = Mathf.SmoothDampAngle(yaw, goal, ref yawVelocity, actionBlendTime, Mathf.Infinity, dt);
             return;
         }
-        if (!followHeading || looking || clock - lastManualOrbit <= manualOrbitHold) return;
+        if (!followHeading || looking || clock - lastManualOrbit <= manualOrbitHold) { following = hasFollowGoal = false; return; }
         bool movingForward = !motor || motor.Speed > followMinSpeed;
-        if (!movingForward && !returnBehind) return;
-        float gap = Mathf.Abs(Mathf.DeltaAngle(yaw, heading));
-        float smooth = Mathf.Lerp(headingFollowTime, headingReturnTime, Mathf.InverseLerp(30f, 150f, gap));
-        yaw = Mathf.SmoothDampAngle(yaw, heading, ref yawVelocity, smooth, Mathf.Infinity, dt);
-        if (returnBehind && gap < 1f) returnBehind = false;
+        if (!movingForward && !returnBehind) { following = hasFollowGoal = false; return; }
+
+        // Trail the heading a little in a turn so the inside of the bend is visible.
+        float turn = motor ? motor.TurnAmount * Mathf.Clamp01(motor.Speed / Mathf.Max(0.01f, motor.walkSpeed)) : 0f;
+        float followGoal = heading - turn * turnLagAngle;
+        float gap = Mathf.DeltaAngle(yaw, followGoal);
+        bool turning = motor && Mathf.Abs(motor.YawRate) > 5f;
+        straightTime = turning ? 0f : straightTime + dt;
+        // Dead zone with hysteresis: start following beyond the dead zone (or after walking straight for a while),
+        // then keep going until the camera is centred.
+        if (!following && (Mathf.Abs(gap) > followDeadZone || straightTime > recenterDelay || returnBehind)) following = true;
+        // Feed-forward: once following, turn with the goal so a steady turn does not leave the camera far behind.
+        float goalStep = hasFollowGoal ? Mathf.DeltaAngle(lastFollowGoal, followGoal) : 0f;
+        lastFollowGoal = followGoal;
+        hasFollowGoal = true;
+        if (!following) { yawVelocity = 0f; return; }
+        yaw += goalStep;
+        gap = Mathf.DeltaAngle(yaw, followGoal);
+        float follow = Mathf.Lerp(headingFollowTime, runFollowTime, runAmount);
+        float smooth = Mathf.Lerp(follow, headingReturnTime, Mathf.InverseLerp(30f, 150f, Mathf.Abs(gap)));
+        yaw = Mathf.SmoothDampAngle(yaw, followGoal, ref yawVelocity, smooth, Mathf.Infinity, dt);
+        if (Mathf.Abs(gap) < 0.5f && !turning)
+        {
+            following = false;
+            returnBehind = false;
+        }
+    }
+
+    // Look-ahead toward the turn and the running pull-back, both smoothed.
+    private void UpdateMotionFraming(float dt)
+    {
+        float forward = motor ? Mathf.Max(0f, motor.Speed) : 0f;
+        float moving = motor ? Mathf.Clamp01(forward / Mathf.Max(0.01f, motor.walkSpeed)) : 0f;
+        float aheadGoal = motor ? motor.TurnAmount * moving * turnLookAhead : 0f;
+        lookAhead = Mathf.SmoothDamp(lookAhead, aheadGoal, ref lookAheadVelocity, lookAheadSmoothTime, Mathf.Infinity, dt);
+        float runGoal = motor ? Mathf.InverseLerp(motor.walkSpeed, motor.runSpeed, forward) : 0f;
+        runAmount = Mathf.Clamp01(Mathf.SmoothDamp(runAmount, runGoal, ref runVelocity, runBlendTime, Mathf.Infinity, dt));
+        if (!cam) cam = GetComponent<Camera>();
+        if (cam)
+        {
+            if (baseFov < 0f) baseFov = cam.fieldOfView;
+            cam.fieldOfView = baseFov + runExtraFov * runAmount * (1f - actionBlend);
+        }
     }
 
     private ActionFraming FramingFor(ElephantAction action)
@@ -279,7 +362,7 @@ public sealed class ForestElephantCamera : MonoBehaviour
     private void PlaceCamera()
     {
         float effectivePitch = EffectivePitch;
-        float effectiveDistance = Mathf.Lerp(currentDistance > 0f ? currentDistance : distance, framing.distance, actionBlend);
+        float effectiveDistance = EffectiveDistance;
         Quaternion rotation = Quaternion.Euler(effectivePitch, yaw, 0f);
         Vector3 direction = rotation * Vector3.back;
         float allowedDistance = effectiveDistance;
@@ -312,5 +395,9 @@ public sealed class ForestElephantCamera : MonoBehaviour
         suppressUntilRelease = true;
     }
 
-    private void OnDisable() => ReleaseCursor();
+    private void OnDisable()
+    {
+        ReleaseCursor();
+        if (cam && baseFov > 0f) cam.fieldOfView = baseFov;
+    }
 }

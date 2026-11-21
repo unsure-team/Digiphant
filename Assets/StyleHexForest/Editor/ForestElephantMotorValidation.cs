@@ -313,6 +313,8 @@ public static class ForestElephantMotorValidation
         Check(cam && cam.target, "No ForestElephantCamera with a target in " + scenePath);
         bool savedActionCamera = cam.actionCamera;
         float savedDistance = cam.distance, savedPitch = cam.pitch;
+        var camera = cam.GetComponent<Camera>();
+        float savedFov = camera.fieldOfView;
         float maxCamYawStep = 0f;
         void CamStep(float steer, float throttle, int frames, bool held = false, float dx = 0f, float scroll = 0f)
         {
@@ -343,6 +345,56 @@ public static class ForestElephantMotorValidation
         CamStep(0f, 1f, Frames(4f));
         Check(CamOffset() < 5f, $"Camera still {CamOffset():F0} degrees off after walking forward");
         log.AppendLine($"camera: still while turning/backing, behind after walking (max {maxCamYawStep / Dt:F0} deg/s)");
+
+        // Dead zone: a small steering correction does not move the camera; it recentres after walking straight.
+        CamStep(0f, 1f, Frames(3f));
+        Check(!cam.Following && CamOffset() < 1f, "Camera not settled behind while walking straight");
+        camYaw = cam.yaw;
+        CamStep(1f, 1f, Frames(0.2f));
+        float nudged = Mathf.Abs(Mathf.DeltaAngle(camYaw, Heading()));
+        CamStep(0f, 1f, Frames(0.4f));
+        Check(nudged > 2f && nudged < cam.followDeadZone, $"Steering nudge turned {nudged:F1} degrees; test expects a small correction");
+        Check(Mathf.Abs(Mathf.DeltaAngle(camYaw, cam.yaw)) < 0.5f, "Camera followed a small steering correction inside the dead zone");
+        CamStep(0f, 1f, Frames(3f));
+        Check(CamOffset() < 1f, $"Camera did not recentre after walking straight ({CamOffset():F1} deg)");
+
+        // Walking turn: the camera trails the heading and looks ahead into the turn.
+        CamStep(1f, 1f, Frames(3f));
+        float trail = Mathf.DeltaAngle(cam.yaw, Heading());
+        Check(trail > cam.turnLagAngle * 0.6f && trail < cam.turnLagAngle + 5f, $"Camera trails a right turn by {trail:F1} degrees, expected about {cam.turnLagAngle}");
+        Check(cam.LookAheadOffset > cam.turnLookAhead * 0.6f, $"Look-ahead only {cam.LookAheadOffset:F2} m into a right turn");
+        Check(Vector3.Dot(cam.transform.position - motor.transform.position, motor.transform.right) > 0f, "Camera is not on the inside of the right turn");
+        CamStep(0f, 1f, Frames(4f));
+        Check(Mathf.Abs(cam.LookAheadOffset) < 0.05f && CamOffset() < 1f, "Camera did not recentre after the turn");
+        log.AppendLine($"camera turn: trails {trail:F1} deg, look-ahead {cam.turnLookAhead:F1} m, dead zone {cam.followDeadZone:F0} deg");
+
+        // Running: pulls back, widens the view, and follows faster.
+        float walkDistance = cam.EffectiveDistance, walkFov = camera.fieldOfView;
+        // Time to swing back from 60 degrees off at a steady gait: get up to speed, orbit away while moving,
+        // wait out the manual-orbit hold, then time the recentre.
+        float RecenterTime(bool run)
+        {
+            for (int i = 0; i < Frames(3f); i++) { Step(0f, 1f, run); cam.Step(Dt, false, Vector2.zero, 0f); }
+            for (int i = 0; i < Frames(0.5f); i++) { Step(0f, 1f, run); cam.Step(Dt, true, new Vector2(60f / cam.mouseSensitivity / Frames(0.5f), 0f), 0f); }
+            for (int i = 0; i < Frames(cam.manualOrbitHold + 0.05f); i++) { Step(0f, 1f, run); cam.Step(Dt, false, Vector2.zero, 0f); }
+            float t = 0f;
+            for (int i = 0; i < Frames(10f) && CamOffset() > 10f; i++)
+            {
+                Step(0f, 1f, run);
+                cam.Step(Dt, false, Vector2.zero, 0f);
+                t += Dt;
+            }
+            return t;
+        }
+        float walkRecenter = RecenterTime(false);
+        float runRecenter = RecenterTime(true);
+        Check(cam.RunAmount > 0.95f, $"Run amount only {cam.RunAmount:F2} at full run");
+        Check(cam.EffectiveDistance > walkDistance + cam.runExtraDistance * 0.9f, $"Run pull-back: {walkDistance:F1} -> {cam.EffectiveDistance:F1} m");
+        Check(camera.fieldOfView > walkFov + cam.runExtraFov * 0.9f, $"Run FOV: {walkFov:F0} -> {camera.fieldOfView:F0}");
+        Check(runRecenter < walkRecenter, $"Running recentred in {runRecenter:F2} s, walking in {walkRecenter:F2} s");
+        CamStep(0f, 0f, Frames(4f));
+        Check(Mathf.Abs(camera.fieldOfView - walkFov) < 0.1f && cam.RunAmount < 0.01f, "FOV did not return after running");
+        log.AppendLine($"camera run: distance {walkDistance:F1} -> +{cam.runExtraDistance:F1} m, FOV {walkFov:F0} -> +{cam.runExtraFov:F0}, recentre 60 deg walking {walkRecenter:F2} s vs running {runRecenter:F2} s");
 
         // Manual orbit to the front is kept while standing, and only released by walking after the hold.
         CamStep(0f, 0f, Frames(1.5f));
@@ -406,6 +458,7 @@ public static class ForestElephantMotorValidation
         cam.actionCamera = savedActionCamera;
         cam.distance = savedDistance;
         cam.pitch = savedPitch;
+        camera.fieldOfView = savedFov;
         motor.Respawn();
         Invoke(motor, "OnDisable");
         UnityEngine.Object.DestroyImmediate(floor);
