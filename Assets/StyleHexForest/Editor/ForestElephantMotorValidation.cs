@@ -8,9 +8,9 @@ using UnityEngine;
 
 /// <summary>
 /// Drives ForestElephantMotor frame by frame on a flat test floor and checks speed ramps,
-/// turn limits, gait blending, stride matching, and jumping.
+/// tank-style turning, gait blending, stride matching, body bend, and jumping.
 /// Run from the menu, or in batch mode:
-/// Unity -batchmode -quit -projectPath . -executeMethod ForestElephantMotorValidation.RunBatch
+/// Unity -batchmode -projectPath . -executeMethod ForestElephantMotorValidation.RunBatch
 /// </summary>
 public static class ForestElephantMotorValidation
 {
@@ -50,13 +50,16 @@ public static class ForestElephantMotorValidation
         EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
         var motor = UnityEngine.Object.FindAnyObjectByType<ForestElephantMotor>();
         Check(motor, "No ForestElephantMotor in " + scenePath);
-        Check(motor.idleClip && motor.walkClip && motor.walkLeftClip && motor.walkRightClip &&
-              motor.runClip && motor.runLeftClip && motor.runRightClip, "Motor clips are not all assigned in " + scenePath);
+        Check(motor.idleClip && motor.walkClip && motor.walkLeftClip && motor.walkRightClip && motor.runClip &&
+              motor.runLeftClip && motor.runRightClip && motor.backwardClip && motor.turnLeftClip && motor.turnRightClip,
+            "Motor clips are not all assigned in " + scenePath);
 
         // Walk and run must step with the same legs at the same phase, or blending scissors the legs.
         var visual = motor.elephantAnimator.gameObject;
-        var foot = Array.Find(visual.GetComponentsInChildren<Transform>(true), t => t.name == "elephant_l_Wrist_hlp");
-        Check(foot, "Front foot bone elephant_l_Wrist_hlp not found");
+        Transform Bone(string name) => Array.Find(visual.GetComponentsInChildren<Transform>(true), t => t.name == name);
+        var foot = Bone("elephant_l_Wrist_hlp");
+        var head = Bone("elephant_Head_bone");
+        Check(foot && head, "Expected elephant bones not found");
         float[] FootTrack(AnimationClip clip, float offset)
         {
             var track = new float[32];
@@ -85,22 +88,19 @@ public static class ForestElephantMotorValidation
         Invoke(motor, "OnEnable");
         Check(motor.AnimationActive, "Animation graph did not start");
         motor.Respawn();
-        Vector3 camForward = Vector3.ProjectOnPlane(motor.cameraTransform ? motor.cameraTransform.forward : Vector3.forward, Vector3.up).normalized;
-        var character = motor.GetComponent<CharacterController>();
-        character.enabled = false;
-        motor.transform.rotation = Quaternion.LookRotation(camForward, Vector3.up);
-        character.enabled = true;
 
         var weightHistory = new List<float[]>();
-        float maxYawStep = 0f;
-        void Step(Vector2 input, bool run = false, bool jump = false, int frames = 1)
+        float maxYawStep = 0f, totalYaw = 0f;
+        void Step(float steer, float throttle, bool run = false, bool jump = false, int frames = 1)
         {
             for (int i = 0; i < frames; i++)
             {
                 Physics.SyncTransforms();
                 float yaw = motor.transform.eulerAngles.y;
-                motor.Simulate(input, run, jump && i == 0, false, Dt);
-                maxYawStep = Mathf.Max(maxYawStep, Mathf.Abs(Mathf.DeltaAngle(yaw, motor.transform.eulerAngles.y)));
+                motor.Simulate(new Vector2(steer, throttle), run, jump && i == 0, false, Dt);
+                float step = Mathf.DeltaAngle(yaw, motor.transform.eulerAngles.y);
+                maxYawStep = Mathf.Max(maxYawStep, Mathf.Abs(step));
+                totalYaw += step;
                 motor.UpdateAnimation(Dt);
                 var w = new float[ForestElephantMotor.SlotCount];
                 for (int s = 0; s < w.Length; s++) w[s] = motor.GetAnimationWeight(s);
@@ -108,65 +108,82 @@ public static class ForestElephantMotorValidation
             }
         }
         int Frames(float seconds) => Mathf.RoundToInt(seconds / Dt);
-        float Gait(int slot0, int slot1, int slot2) =>
-            motor.GetAnimationWeight(slot0) + motor.GetAnimationWeight(slot1) + motor.GetAnimationWeight(slot2);
+        float W(params int[] slots) { float sum = 0f; foreach (int s in slots) sum += motor.GetAnimationWeight(s); return sum; }
+        float HeadSideways() => motor.transform.InverseTransformPoint(head.position).x;
 
         // Settle on the floor.
-        Step(Vector2.zero, frames: Frames(1f));
+        Step(0f, 0f, frames: Frames(1f));
         Check(motor.IsGrounded, "Elephant is not grounded on the test floor");
-        Check(motor.Speed == 0f && motor.GetAnimationWeight(ForestElephantMotor.IdleSlot) > 0.99f, "Not idle at rest");
+        Check(motor.Speed == 0f && W(ForestElephantMotor.IdleSlot) > 0.99f, "Not idle at rest");
+        float headAtRest = HeadSideways();
 
-        // Walk: ramps up rather than jumping to full speed.
-        Step(Vector2.up, frames: Frames(0.2f));
+        // W: ramps up to walk speed.
+        Step(0f, 1f, frames: Frames(0.2f));
         Check(motor.Speed > 0.1f && motor.Speed < motor.walkSpeed * 0.6f, $"Walk start not ramped: {motor.Speed:F2} m/s after 0.2 s");
-        Step(Vector2.up, frames: Frames(2f));
+        Step(0f, 1f, frames: Frames(2f));
         Check(Mathf.Abs(motor.Speed - motor.walkSpeed) < 0.01f, $"Walk speed {motor.Speed:F2} != {motor.walkSpeed}");
-        Check(Gait(ForestElephantMotor.WalkSlot, ForestElephantMotor.WalkLeftSlot, ForestElephantMotor.WalkRightSlot) > 0.95f, "Walk clip not dominant while walking");
-        float slip = StrideSlip(motor, () => Step(Vector2.up, frames: Frames(1f)), motor.walkStrideLength);
+        Check(W(ForestElephantMotor.WalkSlot) > 0.95f, "Walk clip not dominant while walking");
+        float slip = StrideSlip(motor, () => Step(0f, 1f, frames: Frames(1f)), motor.walkStrideLength);
         Check(slip < 0.03f, $"Walk feet slide: phase vs distance mismatch {slip:P1}");
+        float headWalking = HeadSideways();
         log.AppendLine($"walk: {motor.Speed:F2} m/s, stride mismatch {slip:P1}");
 
-        // Run with Shift.
-        Step(Vector2.up, run: true, frames: Frames(0.3f));
+        // W + D: curves right with the body bent into the turn.
+        Step(1f, 1f, frames: Frames(2f));
+        Check(W(ForestElephantMotor.WalkRightSlot) > 0.8f, $"Walk-right clip weight only {W(ForestElephantMotor.WalkRightSlot):F2}");
+        Check(motor.YawRate > 0f && Mathf.Abs(motor.YawRate - motor.walkTurnSpeed) < 1f, $"Walking turn rate {motor.YawRate:F0} deg/s");
+        float bendWalking = HeadSideways() - headWalking;
+        Check(bendWalking > 0.2f, $"Head only moved {bendWalking:F2} m into a right turn");
+        log.AppendLine($"walk+turn right: head bends {bendWalking:F2} m into the turn");
+        Step(0f, 1f, frames: Frames(2f));
+
+        // Shift + W: runs.
+        Step(0f, 1f, run: true, frames: Frames(0.3f));
         Check(motor.Speed < motor.runSpeed * 0.6f, $"Run start not ramped: {motor.Speed:F2} m/s after 0.3 s");
-        Step(Vector2.up, run: true, frames: Frames(2f));
+        Step(0f, 1f, run: true, frames: Frames(2f));
         Check(Mathf.Abs(motor.Speed - motor.runSpeed) < 0.01f, $"Run speed {motor.Speed:F2} != {motor.runSpeed}");
-        Check(Gait(ForestElephantMotor.RunSlot, ForestElephantMotor.RunLeftSlot, ForestElephantMotor.RunRightSlot) > 0.95f, "Run clip not dominant while running");
-        slip = StrideSlip(motor, () => Step(Vector2.up, run: true, frames: Frames(1f)), motor.runStrideLength);
+        Check(W(ForestElephantMotor.RunSlot) > 0.95f, "Run clip not dominant while running");
+        slip = StrideSlip(motor, () => Step(0f, 1f, run: true, frames: Frames(1f)), motor.runStrideLength);
         Check(slip < 0.03f, $"Run feet slide: phase vs distance mismatch {slip:P1}");
         log.AppendLine($"run: {motor.Speed:F2} m/s, stride mismatch {slip:P1}");
 
         // Release: decelerates instead of stopping dead.
-        Step(Vector2.zero, frames: Frames(0.25f));
+        Step(0f, 0f, frames: Frames(0.25f));
         Check(motor.Speed > 1f, $"Stopped too abruptly: {motor.Speed:F2} m/s after 0.25 s");
-        Step(Vector2.zero, frames: Frames(2f));
-        Check(motor.Speed == 0f && motor.GetAnimationWeight(ForestElephantMotor.IdleSlot) > 0.95f, "Did not return to idle");
+        Step(0f, 0f, frames: Frames(2f));
+        Check(motor.Speed == 0f && W(ForestElephantMotor.IdleSlot) > 0.95f, "Did not return to idle");
         log.AppendLine("stop: decelerated to idle");
 
-        // Reverse while walking: limited turn rate, curved gait, slows down.
-        Step(Vector2.up, frames: Frames(2f));
-        maxYawStep = 0f;
-        Vector3 before = motor.transform.forward;
-        float maxLean = 0f, minSpeed = float.MaxValue;
-        int framesToTurn = 0;
-        while (Vector3.Angle(motor.transform.forward, -camForward) > 5f && framesToTurn < Frames(5f))
-        {
-            Step(Vector2.down);
-            framesToTurn++;
-            maxLean = Mathf.Max(maxLean, motor.GetAnimationWeight(ForestElephantMotor.WalkLeftSlot) + motor.GetAnimationWeight(ForestElephantMotor.WalkRightSlot));
-            minSpeed = Mathf.Min(minSpeed, motor.Speed);
-        }
-        Check(Vector3.Angle(before, motor.transform.forward) > 170f, "Elephant did not turn around");
-        Check(maxYawStep <= motor.walkTurnSpeed * Dt + 0.01f, $"Turn rate exceeded: {maxYawStep / Dt:F0} deg/s");
-        Check(framesToTurn * Dt > 1.2f, $"Turned around too fast: {framesToTurn * Dt:F2} s");
-        Check(maxLean > 0.5f, $"Turn clips barely used: max weight {maxLean:F2}");
-        Check(minSpeed < motor.walkSpeed * 0.8f, "Did not slow down while reversing");
-        log.AppendLine($"reverse: {framesToTurn * Dt:F2} s, max {maxYawStep / Dt:F0} deg/s, lean weight {maxLean:F2}, min speed {minSpeed:F2}");
+        // S: walks backward without turning around.
+        Quaternion facing = motor.transform.rotation;
+        Vector3 start = motor.transform.position;
+        Step(0f, -1f, frames: Frames(2f));
+        Check(Mathf.Abs(motor.Speed + motor.backwardSpeed) < 0.01f, $"Backward speed {motor.Speed:F2} != -{motor.backwardSpeed}");
+        Check(Quaternion.Angle(facing, motor.transform.rotation) < 0.5f, "Backing up changed the heading");
+        Check(Vector3.Dot(motor.transform.position - start, motor.transform.forward) < -1f, "Did not move backward");
+        Check(W(ForestElephantMotor.BackwardSlot) > 0.95f, "Backward clip not dominant while backing up");
+        Step(0f, 0f, frames: Frames(2f));
+        log.AppendLine($"backward: {motor.backwardSpeed:F2} m/s, heading kept");
+
+        // A on the spot: eases into a full 360 degree turn using the turn clip.
+        start = motor.transform.position;
+        maxYawStep = 0f; totalYaw = 0f;
+        Step(-1f, 0f);
+        Check(Mathf.Abs(motor.YawRate) < motor.inPlaceTurnSpeed * 0.5f, "Turn rate did not ease in");
+        Step(-1f, 0f, frames: Frames(360f / motor.inPlaceTurnSpeed + 1f));
+        Check(totalYaw < -360f, $"Only turned {totalYaw:F0} degrees");
+        Check(maxYawStep <= motor.inPlaceTurnSpeed * Dt + 0.01f, $"In-place turn too fast: {maxYawStep / Dt:F0} deg/s");
+        Check(W(ForestElephantMotor.TurnLeftSlot) > 0.8f, $"Turn-left clip weight only {W(ForestElephantMotor.TurnLeftSlot):F2}");
+        float bendInPlace = headAtRest - HeadSideways();
+        Check(bendInPlace > 0.2f, $"Head only moved {bendInPlace:F2} m into an in-place left turn");
+        Check(Vector3.Distance(start, motor.transform.position) < 0.05f, "Turning on the spot moved the elephant");
+        Step(0f, 0f, frames: Frames(2f));
+        Check(Mathf.Abs(HeadSideways() - headAtRest) < 0.02f, "Body did not straighten after turning");
+        log.AppendLine($"turn on spot: {-totalYaw:F0} deg, max {maxYawStep / Dt:F0} deg/s, head bends {bendInPlace:F2} m");
 
         // Jump keeps working.
         int jumps = motor.JumpCount;
-        Step(Vector2.zero, frames: Frames(2f));
-        Step(Vector2.zero, jump: true, frames: Frames(2f));
+        Step(0f, 0f, jump: true, frames: Frames(2f));
         Check(motor.JumpCount == jumps + 1, "Jump did not trigger");
         Check(Mathf.Abs(motor.PeakJumpHeight - motor.jumpHeight) < 0.15f, $"Jump height {motor.PeakJumpHeight:F2} != {motor.jumpHeight}");
         Check(motor.IsGrounded, "Did not land");
@@ -188,7 +205,7 @@ public static class ForestElephantMotorValidation
         log.AppendLine($"blend: max per-frame weight change {maxDelta:F3} over {weightHistory.Count} frames");
 
         motor.Respawn();
-        Check(motor.Speed == 0f, "Respawn did not reset speed");
+        Check(motor.Speed == 0f && motor.YawRate == 0f, "Respawn did not reset motion");
         Invoke(motor, "OnDisable");
         UnityEngine.Object.DestroyImmediate(floor);
         return log.ToString();
@@ -202,7 +219,6 @@ public static class ForestElephantMotorValidation
         advance();
         float cycles = Mathf.Repeat(motor.GaitPhase - phase, 1f);
         float distance = Vector3.ProjectOnPlane(motor.transform.position - start, Vector3.up).magnitude;
-        // One second at these speeds is under one full cycle for walk; for run add whole cycles back.
         float expectedCycles = distance / stride;
         cycles += Mathf.Floor(expectedCycles);
         if (Mathf.Abs(cycles + 1f - expectedCycles) < Mathf.Abs(cycles - expectedCycles)) cycles += 1f;

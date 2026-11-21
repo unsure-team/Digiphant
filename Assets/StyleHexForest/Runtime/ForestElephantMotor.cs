@@ -5,6 +5,11 @@ using UnityEngine.Playables;
 using UnityEngine.InputSystem;
 #endif
 
+/// <summary>
+/// Tank-style elephant controls: W walks forward (Shift runs), S walks backward without turning,
+/// A/D turn, including a full turn on the spot. Gait clips are blended by speed and turn rate, and
+/// the spine, neck and head are bent procedurally so turns read clearly on the body.
+/// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CharacterController))]
 public sealed class ForestElephantMotor : MonoBehaviour
@@ -22,29 +27,40 @@ public sealed class ForestElephantMotor : MonoBehaviour
     public AnimationClip runClip;
     public AnimationClip runLeftClip;
     public AnimationClip runRightClip;
+    public AnimationClip backwardClip;
+    public AnimationClip turnLeftClip;
+    public AnimationClip turnRightClip;
 
-    [Header("Speed (WASD walks, hold Shift to run)")]
+    [Header("Speed (W walks, Shift+W runs, S backs up)")]
     [Tooltip("Root-motion walk clip covers 2.5 m in 2.133 s.")]
     [Min(0.1f)] public float walkSpeed = 1.17f;
     [Tooltip("Root-motion run clip covers 3.0 m in 0.8 s.")]
     [Min(0.1f)] public float runSpeed = 3.75f;
+    [Tooltip("Root-motion backward clip covers 2.5 m in 2.133 s.")]
+    [Min(0.1f)] public float backwardSpeed = 1.17f;
     [Min(0.1f)] public float acceleration = 2.5f;
     [Min(0.1f)] public float deceleration = 4f;
-    [Tooltip("Distance covered by one walk cycle. Drives playback rate so the feet match the ground.")]
+    [Tooltip("Distance covered by one walk or backward cycle. Drives playback rate so the feet match the ground.")]
     [Min(0.1f)] public float walkStrideLength = 2.5f;
     [Min(0.1f)] public float runStrideLength = 3f;
     [Tooltip("Run clips start at a different point in the step cycle than walk clips. This shift lines the legs up so walk-run blends do not scissor.")]
     [Range(0f, 1f)] public float runPhaseOffset = 0.78f;
 
-    [Header("Turning")]
-    [Tooltip("Degrees per second while walking or standing.")]
-    [Min(1f)] public float walkTurnSpeed = 110f;
-    [Tooltip("Degrees per second at full run.")]
-    [Min(1f)] public float runTurnSpeed = 75f;
-    [Tooltip("Speed multiplier when the input points directly behind the elephant.")]
-    [Range(0f, 1f)] public float reverseSpeedFactor = 0.3f;
-    [Tooltip("Turning in place steps the feet as if walking on a circle of this radius.")]
-    [Min(0f)] public float pivotRadius = 1f;
+    [Header("Turning (A/D)")]
+    [Tooltip("Degrees per second when turning on the spot.")]
+    [Min(1f)] public float inPlaceTurnSpeed = 50f;
+    [Min(1f)] public float walkTurnSpeed = 80f;
+    [Min(1f)] public float runTurnSpeed = 60f;
+    [Tooltip("How quickly the turn rate builds up and dies away, in degrees per second squared.")]
+    [Min(1f)] public float turnAcceleration = 240f;
+    [Tooltip("Degrees the turn-on-the-spot clips rotate per cycle.")]
+    [Min(1f)] public float turnClipDegreesPerCycle = 40f;
+
+    [Header("Body bend")]
+    [Tooltip("Total sideways bend from hips to head at full turn, in degrees.")]
+    [Range(0f, 60f)] public float maxBodyBend = 20f;
+    [Tooltip("Lean into the turn at full run, in degrees.")]
+    [Range(0f, 20f)] public float maxBodyLean = 6f;
 
     [Header("Jump")]
     [Min(0.1f)] public float jumpHeight = 1.2f;
@@ -58,7 +74,9 @@ public sealed class ForestElephantMotor : MonoBehaviour
 
     public bool IsGrounded { get; private set; }
     public Vector3 Velocity { get; private set; }
+    /// <summary>Signed forward speed; negative while backing up.</summary>
     public float Speed => speed;
+    public float YawRate => yawRate;
     public float TurnAmount => turnAmount;
     public float GaitPhase => gaitPhase;
     public int JumpCount { get; private set; }
@@ -68,10 +86,18 @@ public sealed class ForestElephantMotor : MonoBehaviour
 
     // Mixer input order.
     public const int IdleSlot = 0, WalkSlot = 1, WalkLeftSlot = 2, WalkRightSlot = 3,
-        RunSlot = 4, RunLeftSlot = 5, RunRightSlot = 6, SlotCount = 7;
+        RunSlot = 4, RunLeftSlot = 5, RunRightSlot = 6, BackwardSlot = 7,
+        TurnLeftSlot = 8, TurnRightSlot = 9, SlotCount = 10;
+
+    // Hips to head. Each share of the bend is added on top of its parent's, so the body curves.
+    static readonly string[] BendBoneNames =
+        { "elephant_Spine1_bone", "elephant_Spine2_bone", "elephant_Spine3_bone", "elephant_Neck_bone", "elephant_Head_bone" };
+    static readonly float[] BendShares = { 0.25f, 0.25f, 0.25f, 0.15f, 0.1f };
+    static readonly float[] LeanShares = { 0.4f, 0.3f, 0.3f, 0f, 0f };
 
     private CharacterController character;
     private float speed;
+    private float yawRate;
     private float verticalVelocity;
     private float turnAmount;
     private Vector3 initialPosition;
@@ -84,9 +110,10 @@ public sealed class ForestElephantMotor : MonoBehaviour
     private readonly AnimationClip[] clips = new AnimationClip[SlotCount];
     private readonly float[] weights = new float[SlotCount];
     private readonly float[] targetWeights = new float[SlotCount];
+    private readonly Transform[] bendBones = new Transform[BendBoneNames.Length];
     private float idleTime;
     private float gaitPhase;
-    private float yawRate;
+    private float turnPhase;
     private Vector3 motionLocalPosition;
     private Quaternion motionLocalRotation;
     private RuntimeAnimatorController originalAnimatorController;
@@ -122,7 +149,10 @@ public sealed class ForestElephantMotor : MonoBehaviour
 
     private void LateUpdate() => UpdateAnimation(Mathf.Min(Time.deltaTime, 0.1f));
 
-    /// <summary>One movement step. Public so editor validation can drive it without keyboard input.</summary>
+    /// <summary>
+    /// One movement step. input.x turns (D is positive), input.y drives forward/backward.
+    /// Public so editor validation can drive it without keyboard input.
+    /// </summary>
     public void Simulate(Vector2 input, bool run, bool jump, bool reset, float dt)
     {
         if (!character || !character.enabled || dt <= 0f) return;
@@ -132,34 +162,24 @@ public sealed class ForestElephantMotor : MonoBehaviour
             return;
         }
 
-        Vector3 desiredDirection = CameraRelative(Vector2.ClampMagnitude(input, 1f));
-        float inputAmount = desiredDirection.magnitude;
+        float steer = Mathf.Clamp(input.x, -1f, 1f);
+        float throttle = Mathf.Clamp(input.y, -1f, 1f);
         bool grounded = IsGrounded || character.isGrounded;
 
-        // Turn toward the input at a limited rate. The elephant always travels along its facing.
-        float maxTurn = Mathf.Lerp(walkTurnSpeed, runTurnSpeed, RunBlend(speed));
-        if (!grounded) maxTurn *= airTurnFactor;
-        float yawBefore = transform.eulerAngles.y;
-        float alignment = 1f;
-        if (inputAmount > 0.001f)
-        {
-            Quaternion targetRotation = Quaternion.LookRotation(desiredDirection / inputAmount, Vector3.up);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, maxTurn * dt);
-            alignment = Vector3.Dot(transform.forward, desiredDirection / inputAmount);
-        }
-        yawRate = Mathf.DeltaAngle(yawBefore, transform.eulerAngles.y) / dt;
-        float targetTurn = Mathf.Clamp(yawRate / Mathf.Max(1f, walkTurnSpeed), -1f, 1f);
-        turnAmount = Mathf.Lerp(turnAmount, targetTurn, Smoothing(turnLeanSeconds, dt));
-
-        // Slow down while swinging around so a reversal becomes a tight arc rather than a snap.
         if (grounded)
         {
-            float targetSpeed = inputAmount * (run ? runSpeed : walkSpeed);
-            targetSpeed *= Mathf.Lerp(reverseSpeedFactor, 1f, Mathf.InverseLerp(-1f, 0.9f, alignment));
-            if (alignment < 0.5f) targetSpeed = Mathf.Min(targetSpeed, walkSpeed);
-            float rate = targetSpeed > speed ? acceleration : deceleration;
-            speed = Mathf.MoveTowards(speed, targetSpeed, rate * dt);
+            float targetSpeed = throttle > 0f ? throttle * (run ? runSpeed : walkSpeed) : throttle * backwardSpeed;
+            bool speedingUp = Mathf.Abs(targetSpeed) > Mathf.Abs(speed) && targetSpeed * speed >= 0f;
+            speed = Mathf.MoveTowards(speed, targetSpeed, (speedingUp ? acceleration : deceleration) * dt);
         }
+
+        // Turn rate eases in and out so the body never snaps to a new heading.
+        float maxTurn = CurrentMaxTurn();
+        if (!grounded) maxTurn *= airTurnFactor;
+        yawRate = Mathf.MoveTowards(yawRate, steer * maxTurn, turnAcceleration * dt);
+        transform.Rotate(0f, yawRate * dt, 0f, Space.World);
+        float targetTurn = Mathf.Clamp(yawRate / Mathf.Max(1f, CurrentMaxTurn()), -1f, 1f);
+        turnAmount = Mathf.Lerp(turnAmount, targetTurn, Smoothing(turnLeanSeconds, dt));
 
         bool wasGrounded = character.isGrounded && verticalVelocity <= 0f;
         if (wasGrounded) verticalVelocity = -2f;
@@ -184,7 +204,10 @@ public sealed class ForestElephantMotor : MonoBehaviour
 
         // Pushing into a rock should not build up hidden speed that bursts out later.
         if ((flags & CollisionFlags.Sides) != 0)
-            speed = Mathf.Min(speed, Mathf.Max(0f, Vector3.Dot(Velocity, transform.forward)));
+        {
+            float moved = Vector3.Dot(Velocity, transform.forward) * Mathf.Sign(speed);
+            speed = Mathf.Sign(speed) * Mathf.Min(Mathf.Abs(speed), Mathf.Max(0f, moved));
+        }
 
         if (trackingJump)
         {
@@ -193,14 +216,12 @@ public sealed class ForestElephantMotor : MonoBehaviour
         }
     }
 
-    private Vector3 CameraRelative(Vector2 input)
+    private float CurrentMaxTurn()
     {
-        Vector3 forward = cameraTransform ? cameraTransform.forward : Vector3.forward;
-        forward.y = 0f;
-        if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
-        forward.Normalize();
-        Vector3 right = Vector3.Cross(Vector3.up, forward);
-        return right * input.x + forward * input.y;
+        float forward = Mathf.Max(0f, speed);
+        float moving = Mathf.Clamp01(Mathf.Abs(speed) / walkSpeed);
+        float travelling = Mathf.Lerp(walkTurnSpeed, runTurnSpeed, RunBlend(forward));
+        return Mathf.Lerp(inPlaceTurnSpeed, travelling, moving);
     }
 
     private float RunBlend(float atSpeed) => Mathf.InverseLerp(walkSpeed, runSpeed, atSpeed);
@@ -227,7 +248,6 @@ public sealed class ForestElephantMotor : MonoBehaviour
         jump = Input.GetKeyDown(KeyCode.Space);
         reset = Input.GetKeyDown(KeyCode.R);
 #endif
-        movement = Vector2.ClampMagnitude(movement, 1f);
     }
 
     public void Respawn()
@@ -238,8 +258,8 @@ public sealed class ForestElephantMotor : MonoBehaviour
         transform.SetPositionAndRotation(spawnPoint ? spawnPoint.position : initialPosition,
             spawnPoint ? spawnPoint.rotation : initialRotation);
         speed = 0f;
-        turnAmount = 0f;
         yawRate = 0f;
+        turnAmount = 0f;
         verticalVelocity = 0f;
         Velocity = Vector3.zero;
         IsGrounded = false;
@@ -252,7 +272,7 @@ public sealed class ForestElephantMotor : MonoBehaviour
     private void StartAnimation()
     {
         if (animationGraph.IsValid() || !elephantAnimator || !idleClip || !walkClip) return;
-        // Missing variants fall back to the straight gait so older scene setups still animate.
+        // Missing variants fall back to the nearest clip so older scene setups still animate.
         clips[IdleSlot] = idleClip;
         clips[WalkSlot] = walkClip;
         clips[WalkLeftSlot] = walkLeftClip ? walkLeftClip : walkClip;
@@ -260,6 +280,13 @@ public sealed class ForestElephantMotor : MonoBehaviour
         clips[RunSlot] = runClip ? runClip : walkClip;
         clips[RunLeftSlot] = runLeftClip ? runLeftClip : clips[RunSlot];
         clips[RunRightSlot] = runRightClip ? runRightClip : clips[RunSlot];
+        clips[BackwardSlot] = backwardClip ? backwardClip : walkClip;
+        clips[TurnLeftSlot] = turnLeftClip ? turnLeftClip : clips[WalkLeftSlot];
+        clips[TurnRightSlot] = turnRightClip ? turnRightClip : clips[WalkRightSlot];
+
+        Transform[] bones = elephantAnimator.GetComponentsInChildren<Transform>(true);
+        for (int i = 0; i < BendBoneNames.Length; i++)
+            bendBones[i] = System.Array.Find(bones, b => b.name == BendBoneNames[i]);
 
         originalAnimatorController = elephantAnimator.runtimeAnimatorController;
         originalRootMotion = elephantAnimator.applyRootMotion;
@@ -285,44 +312,48 @@ public sealed class ForestElephantMotor : MonoBehaviour
             weights[i] = i == IdleSlot ? 1f : 0f;
             animationMixer.SetInputWeight(i, weights[i]);
         }
-        idleTime = gaitPhase = 0f;
+        idleTime = gaitPhase = turnPhase = 0f;
         AnimationPlayableOutput output = AnimationPlayableOutput.Create(animationGraph, "Elephant gait", elephantAnimator);
         output.SetSourcePlayable(animationMixer);
         animationGraph.Play();
     }
 
-    /// <summary>Blend weights the mixer is moving toward, for the given speed and turn amount.</summary>
+    /// <summary>Blend weights the mixer moves toward for a signed speed and a turn amount in [-1, 1].</summary>
     public void TargetWeights(float atSpeed, float turn, float[] result)
     {
-        float move = Mathf.Clamp01(atSpeed / Mathf.Max(0.01f, walkSpeed));
+        float forward = Mathf.Clamp01(Mathf.Max(0f, atSpeed) / Mathf.Max(0.01f, walkSpeed));
+        float backward = Mathf.Clamp01(Mathf.Max(0f, -atSpeed) / Mathf.Max(0.01f, backwardSpeed));
+        float still = Mathf.Max(0f, 1f - forward - backward);
         float runBlend = RunBlend(atSpeed);
         float left = Mathf.Clamp01(-turn), right = Mathf.Clamp01(turn), straight = 1f - left - right;
-        float walkGroup = move * (1f - runBlend), runGroup = move * runBlend;
-        result[IdleSlot] = 1f - move;
+        float walkGroup = forward * (1f - runBlend), runGroup = forward * runBlend;
+        result[IdleSlot] = still * straight;
+        result[TurnLeftSlot] = still * left;
+        result[TurnRightSlot] = still * right;
         result[WalkSlot] = walkGroup * straight;
         result[WalkLeftSlot] = walkGroup * left;
         result[WalkRightSlot] = walkGroup * right;
         result[RunSlot] = runGroup * straight;
         result[RunLeftSlot] = runGroup * left;
         result[RunRightSlot] = runGroup * right;
+        result[BackwardSlot] = backward;
     }
 
     public float GetAnimationWeight(int slot) => weights[slot];
 
-    /// <summary>Advances and evaluates the blend. Public so editor validation can drive it.</summary>
+    /// <summary>Advances and evaluates the blend, then bends the body. Public so editor validation can drive it.</summary>
     public void UpdateAnimation(float dt)
     {
         if (!animationGraph.IsValid()) return;
-        // Turning on the spot still steps the feet, as if walking a small circle.
-        float pivotSpeed = Mathf.Abs(yawRate) * Mathf.Deg2Rad * pivotRadius;
-        float gaitSpeed = Mathf.Max(speed, IsGrounded ? Mathf.Min(pivotSpeed, walkSpeed) : 0f);
         // The source has no jump clip. Hold the current pose while airborne.
         if (IsGrounded)
         {
-            float stride = Mathf.Lerp(walkStrideLength, runStrideLength, RunBlend(gaitSpeed));
-            gaitPhase = Mathf.Repeat(gaitPhase + gaitSpeed * dt / Mathf.Max(0.01f, stride), 1f);
+            float travel = Mathf.Abs(speed);
+            float stride = speed > 0f ? Mathf.Lerp(walkStrideLength, runStrideLength, RunBlend(speed)) : walkStrideLength;
+            gaitPhase = Mathf.Repeat(gaitPhase + travel * dt / Mathf.Max(0.01f, stride), 1f);
+            turnPhase = Mathf.Repeat(turnPhase + Mathf.Abs(yawRate) * dt / turnClipDegreesPerCycle, 1f);
             idleTime = Mathf.Repeat(idleTime + dt, idleClip.length);
-            TargetWeights(gaitSpeed, turnAmount, targetWeights);
+            TargetWeights(speed, turnAmount, targetWeights);
             float blend = Smoothing(animationBlendSeconds, dt);
             for (int i = 0; i < SlotCount; i++) weights[i] = Mathf.Lerp(weights[i], targetWeights[i], blend);
         }
@@ -331,7 +362,9 @@ public sealed class ForestElephantMotor : MonoBehaviour
         for (int i = 0; i < SlotCount; i++) total += weights[i];
         for (int i = 0; i < SlotCount; i++)
         {
-            float phase = i >= RunSlot ? Mathf.Repeat(gaitPhase + runPhaseOffset, 1f) : gaitPhase;
+            float phase = i == TurnLeftSlot || i == TurnRightSlot ? turnPhase
+                : i >= RunSlot && i <= RunRightSlot ? Mathf.Repeat(gaitPhase + runPhaseOffset, 1f)
+                : gaitPhase;
             playables[i].SetTime(i == IdleSlot ? idleTime : phase * clips[i].length);
             animationMixer.SetInputWeight(i, total > 0.0001f ? weights[i] / total : (i == IdleSlot ? 1f : 0f));
         }
@@ -342,11 +375,29 @@ public sealed class ForestElephantMotor : MonoBehaviour
             animationMotionRoot.localPosition = motionLocalPosition;
             animationMotionRoot.localRotation = motionLocalRotation;
         }
+        ApplyBodyBend();
+    }
+
+    // The clips only curve the body slightly, so add a sideways bend from hips to head and a lean into the turn.
+    private void ApplyBodyBend()
+    {
+        float bend = turnAmount * maxBodyBend;
+        float lean = -turnAmount * maxBodyLean * Mathf.Clamp01(Mathf.Max(0f, speed) / runSpeed);
+        if (Mathf.Abs(bend) < 0.01f && Mathf.Abs(lean) < 0.01f) return;
+        Vector3 up = transform.up, forward = transform.forward;
+        for (int i = 0; i < bendBones.Length; i++)
+        {
+            Transform bone = bendBones[i];
+            if (!bone) continue;
+            bone.rotation = Quaternion.AngleAxis(bend * BendShares[i], up)
+                * Quaternion.AngleAxis(lean * LeanShares[i], forward) * bone.rotation;
+        }
     }
 
     private void OnDisable()
     {
         speed = 0f;
+        yawRate = 0f;
         Velocity = Vector3.zero;
         if (!animationGraph.IsValid()) return;
         animationGraph.Destroy();

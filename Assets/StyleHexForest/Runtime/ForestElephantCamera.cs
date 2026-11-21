@@ -17,6 +17,11 @@ public sealed class ForestElephantCamera : MonoBehaviour
     [Min(0.01f)] public float followSmoothTime = 0.12f;
     [Min(0.01f)] public float collisionRadius = 0.25f;
     public LayerMask collisionMask = ~0;
+    [Tooltip("Swing the camera behind the elephant as it turns. Right-drag still orbits freely.")]
+    public bool followHeading = true;
+    [Min(0.01f)] public float headingFollowTime = 0.6f;
+    [Tooltip("Seconds after a manual orbit before the camera starts following the heading again.")]
+    [Min(0f)] public float manualOrbitHold = 2f;
 
     private readonly RaycastHit[] hits = new RaycastHit[32];
     private Vector3 followVelocity;
@@ -26,6 +31,8 @@ public sealed class ForestElephantCamera : MonoBehaviour
     private bool suppressUntilRelease;
     private CursorLockMode previousLock;
     private bool previousVisible;
+    private float yawVelocity;
+    private float lastManualOrbit = float.NegativeInfinity;
 
     private void OnEnable() => SnapToTarget();
 
@@ -34,6 +41,8 @@ public sealed class ForestElephantCamera : MonoBehaviour
         if (!target) return;
         pivot = target.position + targetOffset;
         followVelocity = Vector3.zero;
+        if (followHeading) yaw = target.eulerAngles.y;
+        yawVelocity = 0f;
         initialized = true;
         PlaceCamera();
     }
@@ -43,6 +52,8 @@ public sealed class ForestElephantCamera : MonoBehaviour
         if (!target) return;
         if (!initialized) SnapToTarget();
         ReadOrbit();
+        if (followHeading && !looking && Time.unscaledTime - lastManualOrbit > manualOrbitHold)
+            yaw = Mathf.SmoothDampAngle(yaw, target.eulerAngles.y, ref yawVelocity, headingFollowTime, Mathf.Infinity, Time.deltaTime);
         pivot = Vector3.SmoothDamp(pivot, target.position + targetOffset, ref followVelocity,
             followSmoothTime, Mathf.Infinity, Time.deltaTime);
         PlaceCamera();
@@ -82,6 +93,8 @@ public sealed class ForestElephantCamera : MonoBehaviour
         }
         else if (!shouldLook) ReleaseCursor();
         if (!looking) return;
+        lastManualOrbit = Time.unscaledTime;
+        yawVelocity = 0f;
         yaw += delta.x * mouseSensitivity;
         pitch = Mathf.Clamp(pitch - delta.y * mouseSensitivity, -10f, 70f);
     }
