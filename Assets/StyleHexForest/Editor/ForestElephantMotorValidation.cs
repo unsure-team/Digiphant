@@ -272,6 +272,106 @@ public static class ForestElephantMotorValidation
 
         motor.Respawn();
         Check(motor.Speed == 0f && motor.YawRate == 0f, "Respawn did not reset motion");
+
+        // Camera: follows only while walking forward, frames actions, zooms with the wheel.
+        var cam = UnityEngine.Object.FindAnyObjectByType<ForestElephantCamera>();
+        Check(cam && cam.target, "No ForestElephantCamera with a target in " + scenePath);
+        bool savedActionCamera = cam.actionCamera;
+        float savedDistance = cam.distance, savedPitch = cam.pitch;
+        float maxCamYawStep = 0f;
+        void CamStep(float steer, float throttle, int frames, bool held = false, float dx = 0f, float scroll = 0f)
+        {
+            for (int i = 0; i < frames; i++)
+            {
+                Step(steer, throttle);
+                float before = cam.yaw;
+                cam.Step(Dt, held, new Vector2(dx, 0f), i == 0 ? scroll : 0f);
+                if (!held) maxCamYawStep = Mathf.Max(maxCamYawStep, Mathf.Abs(Mathf.DeltaAngle(before, cam.yaw)));
+            }
+        }
+        float Heading() => motor.transform.eulerAngles.y;
+        float CamOffset() => Mathf.Abs(Mathf.DeltaAngle(Heading(), cam.yaw));
+        float CamFrontness() => Vector3.Dot((cam.transform.position - motor.transform.position).normalized, motor.transform.forward);
+
+        Step(0f, 0f, frames: Frames(0.5f));
+        cam.SnapToTarget();
+        Check(cam.Motor == motor, "Camera did not find the elephant motor");
+        Check(CamOffset() < 0.5f, "Camera did not start behind the elephant");
+
+        float camYaw = cam.yaw;
+        CamStep(-1f, 0f, Frames(2f));
+        Check(Mathf.Abs(Mathf.DeltaAngle(camYaw, cam.yaw)) < 0.5f, "Camera moved while the elephant turned on the spot");
+        Check(CamOffset() > 45f, "Elephant did not turn away from the camera");
+        CamStep(0f, -1f, Frames(1.5f));
+        Check(Mathf.Abs(Mathf.DeltaAngle(camYaw, cam.yaw)) < 0.5f, "Camera moved while the elephant backed up");
+        CamStep(0f, 0f, Frames(1f));
+        CamStep(0f, 1f, Frames(4f));
+        Check(CamOffset() < 5f, $"Camera still {CamOffset():F0} degrees off after walking forward");
+        log.AppendLine($"camera: still while turning/backing, behind after walking (max {maxCamYawStep / Dt:F0} deg/s)");
+
+        // Manual orbit to the front is kept while standing, and only released by walking after the hold.
+        CamStep(0f, 0f, Frames(1.5f));
+        CamStep(0f, 0f, Frames(1f), held: true, dx: 180f / cam.mouseSensitivity / Frames(1f));
+        Check(CamOffset() > 170f, $"Orbit only reached {CamOffset():F0} degrees");
+        CamStep(0f, 0f, Frames(3f));
+        Check(CamOffset() > 170f, "Camera drifted back while the elephant stood still");
+        CamStep(0f, 1f, Frames(5f));
+        Check(CamOffset() < 5f, "Camera did not return behind after walking forward");
+
+        // Action camera: swings to the front three-quarter view and back again.
+        CamStep(0f, 0f, Frames(2f));
+        cam.actionCamera = true;
+        motor.RequestAction(ElephantAction.Eat);
+        CamStep(0f, 0f, Frames(2f));
+        Check(motor.CurrentAction == ElephantAction.Eat, "Eat did not start for the camera test");
+        Check(cam.ActionBlend > 0.9f, $"Action camera blend only {cam.ActionBlend:F2}");
+        Check(Mathf.Abs(CamOffset() - cam.eatFraming.angle) < 10f, $"Eat view at {CamOffset():F0} degrees, expected {cam.eatFraming.angle}");
+        Check(CamFrontness() > 0.3f, "Action camera does not see the elephant's face");
+        Check(Mathf.Abs(cam.EffectivePitch - cam.eatFraming.pitch) < 2f, "Eat framing pitch not applied");
+        while (motor.CurrentAction != ElephantAction.None) CamStep(0f, 0f, 1);
+        CamStep(0f, 0f, Frames(4f));
+        Check(CamOffset() < 5f && cam.ActionBlend < 0.01f, $"Camera did not return behind after eating ({CamOffset():F0} deg)");
+        log.AppendLine($"action camera: eat view {cam.eatFraming.angle:F0} deg, returned behind");
+
+        // Orbiting during an action hands control back to the player.
+        motor.RequestAction(ElephantAction.Trumpet);
+        CamStep(0f, 0f, Frames(0.5f));
+        CamStep(0f, 0f, Frames(0.2f), held: true, dx: 1f);
+        CamStep(0f, 0f, Frames(2f));
+        Check(cam.ActionBlend < 0.05f, "Manual orbit did not cancel the action framing");
+        float overridden = cam.yaw;
+        CamStep(0f, 0f, Frames(1f));
+        Check(Mathf.Abs(Mathf.DeltaAngle(overridden, cam.yaw)) < 0.5f, "Camera kept moving after a manual orbit");
+        while (motor.CurrentAction != ElephantAction.None) CamStep(0f, 0f, 1);
+
+        // With the action camera off, actions leave the camera alone.
+        CamStep(0f, 1f, Frames(5f));
+        CamStep(0f, 0f, Frames(2f));
+        cam.actionCamera = false;
+        camYaw = cam.yaw;
+        motor.RequestAction(ElephantAction.Drink);
+        CamStep(0f, 0f, Frames(2f));
+        Check(motor.CurrentAction == ElephantAction.Drink, "Drink did not start for the camera test");
+        Check(Mathf.Abs(Mathf.DeltaAngle(camYaw, cam.yaw)) < 0.5f && cam.ActionBlend == 0f, "Action camera moved while switched off");
+        while (motor.CurrentAction != ElephantAction.None) CamStep(0f, 0f, 1);
+        Check(maxCamYawStep < 150f * Dt, $"Camera swung {maxCamYawStep / Dt:F0} deg/s");
+
+        // Zoom: one wheel notch moves smoothly and stays within limits.
+        float before = cam.CurrentDistance;
+        CamStep(0f, 0f, 1, scroll: 120f);
+        Check(cam.TargetDistance < before && cam.CurrentDistance > cam.TargetDistance, "Wheel zoom did not ease in");
+        CamStep(0f, 0f, Frames(1f));
+        Check(Mathf.Abs(cam.CurrentDistance - cam.TargetDistance) < 0.05f, "Zoom did not settle");
+        CamStep(0f, 0f, 1, scroll: 100000f);
+        Check(Mathf.Approximately(cam.TargetDistance, cam.minDistance), "Zoom in not clamped");
+        CamStep(0f, 0f, 1, scroll: -100000f);
+        Check(Mathf.Approximately(cam.TargetDistance, cam.maxDistance), "Zoom out not clamped");
+        log.AppendLine($"zoom: {before:F1} m -> notch {before * Mathf.Exp(-120f * cam.zoomSensitivity):F1} m, range {cam.minDistance}-{cam.maxDistance} m");
+
+        cam.actionCamera = savedActionCamera;
+        cam.distance = savedDistance;
+        cam.pitch = savedPitch;
+        motor.Respawn();
         Invoke(motor, "OnDisable");
         UnityEngine.Object.DestroyImmediate(floor);
         return log.ToString();

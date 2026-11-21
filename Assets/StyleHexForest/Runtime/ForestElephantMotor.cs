@@ -168,6 +168,8 @@ public sealed class ForestElephantMotor : MonoBehaviour
     private bool originalAnimatorEnabled;
     private AnimatorCullingMode originalCulling;
     private GUIStyle hintStyle;
+    private ForestElephantCamera hintCamera;
+    private bool hintCameraSearched;
 
     private void Awake()
     {
@@ -585,6 +587,12 @@ public sealed class ForestElephantMotor : MonoBehaviour
     private void OnGUI()
     {
         if (!showKeyHints) return;
+        if (!hintCameraSearched)
+        {
+            hintCameraSearched = true;
+            foreach (ForestElephantCamera cam in FindObjectsByType<ForestElephantCamera>(FindObjectsInactive.Exclude))
+                if (cam.target && (cam.target == transform || cam.target.IsChildOf(transform))) hintCamera = cam;
+        }
         hintStyle ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 13, padding = new RectOffset(10, 10, 8, 8) };
         string text =
             $"{forwardKey} / {backwardKey}   walk forward / back\n" +
@@ -598,6 +606,7 @@ public sealed class ForestElephantMotor : MonoBehaviour
             $"{lieDownKey}   lie down / get up\n" +
             $"{respawnKey}   respawn\n" +
             "Right mouse   orbit camera\n" +
+            (hintCamera ? hintCamera.HintText + "\n" : "") +
             $"{keyHintsKey}   hide this list";
         Vector2 size = hintStyle.CalcSize(new GUIContent(text));
         GUI.Box(new Rect(12f, Screen.height - size.y - 12f, size.x, size.y), text, hintStyle);
