@@ -44,6 +44,8 @@ Shader "NPR Explorer/Forest Toon"
         _SecondColor ("Terrain Dirt Tint", Color) = (1, 1, 1, 1)
         _BlendNoise ("Terrain Blend Noise", 2D) = "gray" {}
         _BlendNoiseTiling ("Terrain Blend Noise Tiling", Float) = 0.15
+        _FadeOccluder ("Fade When Blocking Elephant (0/1)", Float) = 1
+        [HideInInspector] _ObjectFade ("Object Fade (set per renderer by the elephant camera)", Range(0, 1)) = 1
     }
 
     SubShader
@@ -99,7 +101,11 @@ Shader "NPR Explorer/Forest Toon"
             float _BandSoftness;
             float _ShadowStrength;
             float _AmbientStrength;
+            float _FadeOccluder;
+            float _ObjectFade;
         CBUFFER_END
+
+        static const float ForestBayer4x4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
 
         struct ForestAttributes
         {
@@ -156,6 +162,16 @@ Shader "NPR Explorer/Forest Toon"
             #endif
         }
 
+        // Whole-object see-through: ForestElephantCamera lowers _ObjectFade (via a property block) on every renderer
+        // of a tree or rock that blocks the elephant. Dithering keeps the material opaque, so depth and sorting stay right.
+        void ElephantOccluderClip(float3 positionWS, float4 positionCS)
+        {
+            if (_ObjectFade >= 0.999) return;
+            uint2 pixel = (uint2)positionCS.xy % 4;
+            float threshold = (ForestBayer4x4[pixel.y * 4 + pixel.x] + 0.5) / 16.0;
+            clip(_ObjectFade - threshold);
+        }
+
         half3 ForestAlbedo(ForestVaryings input)
         {
             half3 tex = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, ForestUV(input), _TextureMipBias).rgb;
@@ -202,6 +218,7 @@ Shader "NPR Explorer/Forest Toon"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 ForestClip(input);
+                ElephantOccluderClip(input.positionWS, input.positionCS);
                 half3 geomNormal = normalize(input.normalWS) * (isFrontFace ? 1.0h : -1.0h);
                 // Painted surface detail from the UE normal map, blended only partly into the
                 // light bands so trunks/stones gain form without breaking into speckles.
@@ -302,6 +319,7 @@ Shader "NPR Explorer/Forest Toon"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 ForestClip(input);
+                ElephantOccluderClip(input.positionWS, input.positionCS);
                 return input.positionCS.z;
             }
             ENDHLSL
@@ -326,6 +344,7 @@ Shader "NPR Explorer/Forest Toon"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 ForestClip(input);
+                ElephantOccluderClip(input.positionWS, input.positionCS);
                 return half4(normalize(input.normalWS), 0);
             }
             ENDHLSL

@@ -313,7 +313,11 @@ public static class ForestElephantMotorValidation
         Check(cam && cam.target, "No ForestElephantCamera with a target in " + scenePath);
         bool savedActionCamera = cam.actionCamera;
         float savedDistance = cam.distance, savedPitch = cam.pitch;
-        float maxCamYawStep = 0f;
+        var camera = cam.GetComponent<Camera>();
+        float savedFov = camera.fieldOfView;
+        float maxCamYawStep = 0f, maxCamAccel = 0f, lastCamRate = 0f;
+        bool trackAccel = false;
+        string maxAccelWhere = "";
         void CamStep(float steer, float throttle, int frames, bool held = false, float dx = 0f, float scroll = 0f)
         {
             for (int i = 0; i < frames; i++)
@@ -321,7 +325,18 @@ public static class ForestElephantMotorValidation
                 Step(steer, throttle);
                 float before = cam.yaw;
                 cam.Step(Dt, held, new Vector2(dx, 0f), i == 0 ? scroll : 0f);
-                if (!held) maxCamYawStep = Mathf.Max(maxCamYawStep, Mathf.Abs(Mathf.DeltaAngle(before, cam.yaw)));
+                float rate = Mathf.DeltaAngle(before, cam.yaw) / Dt;
+                if (cam.InsideElephant(cam.transform.position)) throw new Exception($"Camera is inside the elephant: steer {steer} throttle {throttle} held {held} action {motor.CurrentAction} blend {cam.ActionBlend:F2} placed {cam.PlacedDistance:F2} wanted {cam.EffectiveDistance:F2} pitch {cam.EffectivePitch:F1}+{cam.AvoidPitch:F1} cam local {motor.transform.InverseTransformPoint(cam.transform.position)} body {cam.BodyBounds.center} {cam.BodyBounds.size}");
+                if (!held) maxCamYawStep = Mathf.Max(maxCamYawStep, Mathf.Abs(rate) * Dt);
+                // Angular acceleration while following (not orbiting by hand, not action framing).
+                bool tracked = !held && cam.ActionBlend == 0f;
+                if (tracked && trackAccel && i > 0 && Mathf.Abs(rate - lastCamRate) / Dt > maxCamAccel)
+                {
+                    maxCamAccel = Mathf.Abs(rate - lastCamRate) / Dt;
+                    maxAccelWhere = $"steer {steer} throttle {throttle} frame {i}/{frames} rate {lastCamRate:F1}->{rate:F1} following {cam.Following} engage {cam.FollowEngage:F2}";
+                }
+                trackAccel = tracked;
+                lastCamRate = rate;
             }
         }
         float Heading() => motor.transform.eulerAngles.y;
@@ -343,6 +358,77 @@ public static class ForestElephantMotorValidation
         CamStep(0f, 1f, Frames(4f));
         Check(CamOffset() < 5f, $"Camera still {CamOffset():F0} degrees off after walking forward");
         log.AppendLine($"camera: still while turning/backing, behind after walking (max {maxCamYawStep / Dt:F0} deg/s)");
+
+        // Dead zone: a small steering correction does not move the camera; it recentres after walking straight.
+        CamStep(0f, 1f, Frames(3f));
+        Check(!cam.Following && CamOffset() < 1f, "Camera not settled behind while walking straight");
+        camYaw = cam.yaw;
+        CamStep(1f, 1f, Frames(0.2f));
+        float nudged = Mathf.Abs(Mathf.DeltaAngle(camYaw, Heading()));
+        CamStep(0f, 1f, Frames(0.4f));
+        Check(nudged > 2f && nudged < cam.followDeadZone, $"Steering nudge turned {nudged:F1} degrees; test expects a small correction");
+        Check(Mathf.Abs(Mathf.DeltaAngle(camYaw, cam.yaw)) < 0.5f, "Camera followed a small steering correction inside the dead zone");
+        CamStep(0f, 1f, Frames(3f));
+        Check(CamOffset() < 1f, $"Camera did not recentre after walking straight ({CamOffset():F1} deg)");
+
+        // Leaving the dead zone eases in: the camera starts slowly instead of jumping to full speed.
+        CamStep(0f, 1f, Frames(3f));
+        float rampAccel = 0f, firstRate = -1f;
+        bool wasFollowing = cam.Following;
+        lastCamRate = 0f; trackAccel = false;
+        for (int i = 0; i < Frames(2f); i++)
+        {
+            float yawBefore2 = cam.yaw;
+            Step(1f, 1f);
+            cam.Step(Dt, false, Vector2.zero, 0f);
+            float rate = Mathf.DeltaAngle(yawBefore2, cam.yaw) / Dt;
+            if (i > 0) rampAccel = Mathf.Max(rampAccel, Mathf.Abs(rate - lastCamRate) / Dt);
+            if (!wasFollowing && cam.Following && firstRate < 0f) firstRate = Mathf.Abs(rate);
+            wasFollowing = cam.Following;
+            lastCamRate = rate;
+        }
+        Check(firstRate >= 0f && firstRate < 5f, $"Camera jumped to {firstRate:F1} deg/s on leaving the dead zone");
+        Check(rampAccel < 250f, $"Camera turn accelerates at up to {rampAccel:F0} deg/s^2 leaving the dead zone");
+        CamStep(0f, 1f, Frames(4f));
+        log.AppendLine($"camera dead zone exit: first frame {firstRate:F1} deg/s, peak acceleration {rampAccel:F0} deg/s^2");
+
+        // Walking turn: the camera trails the heading and looks ahead into the turn.
+        CamStep(1f, 1f, Frames(3f));
+        float trail = Mathf.DeltaAngle(cam.yaw, Heading());
+        Check(trail > cam.turnLagAngle * 0.6f && trail < cam.turnLagAngle + 5f, $"Camera trails a right turn by {trail:F1} degrees, expected about {cam.turnLagAngle}");
+        Check(cam.LookAheadOffset > cam.turnLookAhead * 0.6f, $"Look-ahead only {cam.LookAheadOffset:F2} m into a right turn");
+        Check(Vector3.Dot(cam.transform.position - motor.transform.position, motor.transform.right) > 0f, "Camera is not on the inside of the right turn");
+        CamStep(0f, 1f, Frames(4f));
+        Check(Mathf.Abs(cam.LookAheadOffset) < 0.05f && CamOffset() < 1f, "Camera did not recentre after the turn");
+        log.AppendLine($"camera turn: trails {trail:F1} deg, look-ahead {cam.turnLookAhead:F1} m, dead zone {cam.followDeadZone:F0} deg");
+
+        // Running: pulls back, widens the view, and follows faster.
+        float walkDistance = cam.EffectiveDistance, walkFov = camera.fieldOfView;
+        // Time to swing back from 60 degrees off at a steady gait: get up to speed, orbit away while moving,
+        // wait out the manual-orbit hold, then time the recentre.
+        float RecenterTime(bool run)
+        {
+            for (int i = 0; i < Frames(3f); i++) { Step(0f, 1f, run); cam.Step(Dt, false, Vector2.zero, 0f); }
+            for (int i = 0; i < Frames(0.5f); i++) { Step(0f, 1f, run); cam.Step(Dt, true, new Vector2(60f / cam.mouseSensitivity / Frames(0.5f), 0f), 0f); }
+            for (int i = 0; i < Frames(cam.manualOrbitHold + 0.05f); i++) { Step(0f, 1f, run); cam.Step(Dt, false, Vector2.zero, 0f); }
+            float t = 0f;
+            for (int i = 0; i < Frames(10f) && CamOffset() > 10f; i++)
+            {
+                Step(0f, 1f, run);
+                cam.Step(Dt, false, Vector2.zero, 0f);
+                t += Dt;
+            }
+            return t;
+        }
+        float walkRecenter = RecenterTime(false);
+        float runRecenter = RecenterTime(true);
+        Check(cam.RunAmount > 0.95f, $"Run amount only {cam.RunAmount:F2} at full run");
+        Check(cam.EffectiveDistance > walkDistance + cam.runExtraDistance * 0.9f, $"Run pull-back: {walkDistance:F1} -> {cam.EffectiveDistance:F1} m");
+        Check(camera.fieldOfView > walkFov + cam.runExtraFov * 0.9f, $"Run FOV: {walkFov:F0} -> {camera.fieldOfView:F0}");
+        Check(runRecenter < walkRecenter, $"Running recentred in {runRecenter:F2} s, walking in {walkRecenter:F2} s");
+        CamStep(0f, 0f, Frames(4f));
+        Check(Mathf.Abs(camera.fieldOfView - walkFov) < 0.1f && cam.RunAmount < 0.01f, "FOV did not return after running");
+        log.AppendLine($"camera run: distance {walkDistance:F1} -> +{cam.runExtraDistance:F1} m, FOV {walkFov:F0} -> +{cam.runExtraFov:F0}, recentre 60 deg walking {walkRecenter:F2} s vs running {runRecenter:F2} s");
 
         // Manual orbit to the front is kept while standing, and only released by walking after the hold.
         CamStep(0f, 0f, Frames(1.5f));
@@ -403,9 +489,99 @@ public static class ForestElephantMotorValidation
         Check(Mathf.Approximately(cam.TargetDistance, cam.maxDistance), "Zoom out not clamped");
         log.AppendLine($"zoom: {before:F1} m -> notch {before * Mathf.Exp(-120f * cam.zoomSensitivity):F1} m, range {cam.minDistance}-{cam.maxDistance} m");
 
+        Check(maxCamAccel < 400f, $"Camera follow accelerates at up to {maxCamAccel:F0} deg/s^2 ({maxAccelWhere})");
+        log.AppendLine($"camera follow: peak angular acceleration {maxCamAccel:F0} deg/s^2");
+
+        // See-through and collision. Standing still, camera snapped behind.
+        var toon = Shader.Find("NPR Explorer/Forest Toon");
+        Check(toon && toon.FindPropertyIndex("_FadeOccluder") >= 0 && toon.FindPropertyIndex("_ObjectFade") >= 0,
+            "Forest Toon is missing _FadeOccluder or _ObjectFade");
+        foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+            foreach (var m in r.sharedMaterials)
+                if (m && m.shader == toon && (m.name.Contains("Terrain") || m.name.Contains("Grass") || m.name.Contains("Floor")) && m.GetFloat("_FadeOccluder") != 0f)
+                    throw new Exception($"Ground material {m.name} would fade");
+        Check(cam.FadeGroupCount > 0, "No see-through objects found in the scene");
+        Check(cam.BakedFadeGroupCount >= cam.FadeGroupCount * 0.9f,
+            $"Only {cam.BakedFadeGroupCount} of {cam.FadeGroupCount} see-through objects have baked volumes; run Tools/StyleHex Forest/Bake Occluder Proxies");
+        log.AppendLine($"see-through objects: {cam.FadeGroupCount}, with baked volumes {cam.BakedFadeGroupCount}");
+        CamStep(0f, 0f, Frames(1f));
+        cam.SnapToTarget();
+        CamStep(0f, 0f, Frames(0.5f));
+        var leavesMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/StyleHexForest/Materials/SH Leaves Broadleaf.mat");
+        Check(leavesMaterial, "Leaves material not found");
+        Vector3 camPivot = motor.transform.position + cam.targetOffset;
+        Vector3 midway = Vector3.Lerp(camPivot, cam.transform.position, 0.6f);
+        // A test "tree": a leaf-material block with its own collision hull, like the UE trees (UCX_ siblings).
+        var tree = new GameObject("Validation Tree");
+        var leaves = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        UnityEngine.Object.DestroyImmediate(leaves.GetComponent<Collider>());
+        leaves.name = "Leaves";
+        leaves.transform.SetParent(tree.transform, false);
+        leaves.GetComponent<Renderer>().sharedMaterial = leavesMaterial;
+        var hull = new GameObject("UCX_Validation Tree").AddComponent<BoxCollider>();
+        hull.transform.SetParent(tree.transform, false);
+        tree.transform.position = midway;
+        tree.transform.localScale = new Vector3(3f, 6f, 1f);
+        tree.transform.rotation = Quaternion.LookRotation(motor.transform.forward);
+        cam.RefreshOccluders();
+        Physics.SyncTransforms();
+        var leafRenderer = leaves.GetComponent<Renderer>();
+        Check(!cam.IsCameraObstacle(hull), "Tree hull still counts as a camera obstacle");
+        float wantedDistance = cam.EffectiveDistance;
+        CamStep(0f, 0f, Frames(0.6f));
+        Check(Mathf.Abs(cam.PlacedDistance - wantedDistance) < 0.05f, $"Tree pushed the camera in: {cam.PlacedDistance:F2} of {wantedDistance:F2} m");
+        Check(Mathf.Abs(cam.FadeOpacityOf(leafRenderer) - cam.fadeMinOpacity) < 0.01f && leafRenderer.sharedMaterial != leavesMaterial && leafRenderer.sharedMaterial.shader == leavesMaterial.shader,
+            $"Blocking tree opacity {cam.FadeOpacityOf(leafRenderer):F2}, expected {cam.fadeMinOpacity}");
+        cam.collideWithFadeable = true;
+        CamStep(0f, 0f, 2);
+        Check(cam.PlacedDistance < wantedDistance - 1f, "collideWithFadeable did not make the tree an obstacle again");
+        cam.collideWithFadeable = false;
+        // Orbit 90 degrees so the tree is out of the sight line (scenery is treated as static, so it is not moved).
+        float maxOutStep = 0f, lastPlaced = cam.PlacedDistance;
+        for (int i = 0; i < Frames(2f); i++)
+        {
+            bool orbiting = i < Frames(0.5f);
+            CamStep(0f, 0f, 1, held: orbiting, dx: orbiting ? 90f / cam.mouseSensitivity / Frames(0.5f) : 0f);
+            maxOutStep = Mathf.Max(maxOutStep, cam.PlacedDistance - lastPlaced);
+            lastPlaced = cam.PlacedDistance;
+        }
+        Check(cam.FadeOpacityOf(leafRenderer) == 1f && leafRenderer.sharedMaterial == leavesMaterial && !leafRenderer.HasPropertyBlock(),
+            "Tree did not fade back in (and get its own material back) after it stopped blocking");
+        Check(maxOutStep < 0.3f, $"Camera jumped {maxOutStep:F2} m in one frame moving back out");
+        log.AppendLine($"see-through: whole tree faded to {cam.fadeMinOpacity}, camera kept {wantedDistance:F1} m through it, eased out (max {maxOutStep:F2} m/frame)");
+
+        // A wall close behind the elephant: the camera tilts up over the body instead of entering it.
+        cam.SnapToTarget();
+        CamStep(0f, 0f, Frames(0.2f));
+        var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        wall.name = "Validation Wall";
+        wall.transform.localScale = new Vector3(12f, 12f, 0.5f);
+        wall.transform.rotation = Quaternion.LookRotation(motor.transform.forward);
+        Bounds body = cam.BodyBounds;
+        Vector3 rump = motor.transform.TransformPoint(body.center - new Vector3(0f, 0f, body.extents.z));
+        wall.transform.position = rump - motor.transform.forward * 0.55f;
+        Physics.SyncTransforms();
+        bool everInside = false;
+        for (int i = 0; i < Frames(1.5f); i++)
+        {
+            CamStep(0f, 0f, 1);
+            everInside |= cam.InsideElephant(cam.transform.position);
+        }
+        Check(!everInside, "Camera entered the elephant when a wall pushed it in");
+        Check(cam.AvoidPitch > 5f, $"Camera only tilted {cam.AvoidPitch:F1} degrees to clear the wall; placed {cam.PlacedDistance:F2} of {cam.EffectiveDistance:F2} m, body {body.center} {body.size}, rump {motor.transform.InverseTransformPoint(rump)}, cam local {motor.transform.InverseTransformPoint(cam.transform.position)}");
+        float wallSide = Vector3.Dot(cam.transform.position - wall.transform.position, -motor.transform.forward);
+        log.AppendLine($"body box {body.size} at {body.center}");
+        log.AppendLine($"wall behind the elephant: tilted up {cam.AvoidPitch:F0} deg, camera stayed outside the body ({(wallSide < 0f ? "in front of" : "behind")} the wall)");
+        UnityEngine.Object.DestroyImmediate(wall);
+        UnityEngine.Object.DestroyImmediate(tree);
+        cam.RefreshOccluders();
+        CamStep(0f, 0f, Frames(1.5f));
+        Check(cam.AvoidPitch < 0.5f, "Camera did not tilt back down after the wall was removed");
+
         cam.actionCamera = savedActionCamera;
         cam.distance = savedDistance;
         cam.pitch = savedPitch;
+        camera.fieldOfView = savedFov;
         motor.Respawn();
         Invoke(motor, "OnDisable");
         UnityEngine.Object.DestroyImmediate(floor);
