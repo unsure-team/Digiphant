@@ -7393,42 +7393,13 @@ MonoBehaviour:
   animationMotionRoot: {fileID: 2095968791}
   idleClip: {fileID: 1827226128182048838, guid: a4c010bd31ec7454c8cb9ead2b314f47, type: 3}
   walkClip: {fileID: 1827226128182048838, guid: 1115382eb233a2d4eaa9b4d0b79df46e, type: 3}
-  walkLeftClip: {fileID: 1827226128182048838, guid: 813f4f673c9ac2f4b9ab837d8a90278b, type: 3}
-  walkRightClip: {fileID: 1827226128182048838, guid: d4acd313bf2400c45aa768f9b0435807, type: 3}
-  runClip: {fileID: 1827226128182048838, guid: c0615738731ba824dbb95df1a8fdae0d, type: 3}
-  runLeftClip: {fileID: 1827226128182048838, guid: 12720bdfecb8bb94dbbc47b57ef7e4ef, type: 3}
-  runRightClip: {fileID: 1827226128182048838, guid: 7aa93832166f2dc4fbaef34c17b7797e, type: 3}
-  backwardClip: {fileID: 1827226128182048838, guid: 7d7355718e188ae47bafedd3e4107d82, type: 3}
-  turnLeftClip: {fileID: 1827226128182048838, guid: 43ff97daabea8a24fbd8662708d419bd, type: 3}
-  turnRightClip: {fileID: 1827226128182048838, guid: 2b72f539af46c2f45807765d846614a1, type: 3}
-  eatClip: {fileID: 1827226128182048838, guid: 97c8438ec20f87749a999f0b11bb4ce3, type: 3}
-  drinkClip: {fileID: 1827226128182048838, guid: 90d33167f6645c64faabb84065cc32d5, type: 3}
-  trumpetClip: {fileID: 1827226128182048838, guid: 12dabfbad51df844d82a88638d46da61, type: 3}
-  attackClip: {fileID: 1827226128182048838, guid: cd340fbba64fd9844aa93c78716b7f6d, type: 3}
-  layClip: {fileID: 1827226128182048838, guid: 469326c2f63cbde4a90ed0537de4fce1, type: 3}
-  sleepClip: {fileID: 1827226128182048838, guid: cae0e96580e5df3409be067b21845251, type: 3}
-  getUpClip: {fileID: 1827226128182048838, guid: 05c1c9c58db9c894f86375e22e9f73be, type: 3}
-  walkSpeed: 1.4
-  runSpeed: 4.5
-  backwardSpeed: 1.3
-  acceleration: 3
-  deceleration: 4
-  walkStrideLength: 2.5
-  runStrideLength: 3
-  runPhaseOffset: 0.78
-  inPlaceTurnSpeed: 50
-  walkTurnSpeed: 80
-  runTurnSpeed: 60
-  turnAcceleration: 240
-  turnClipDegreesPerCycle: 40
-  maxBodyBend: 20
-  maxBodyLean: 6
+  moveSpeed: 4
+  acceleration: 16
+  turnSpeed: 540
   jumpHeight: 1.2
   gravity: -20
-  airTurnFactor: 0.3
   fallResetDistance: 30
-  animationBlendSeconds: 0.2
-  turnLeanSeconds: 0.25
+  animationBlendSeconds: 0.18
 --- !u!143 &1923124343
 CharacterController:
   m_ObjectHideFlags: 0
