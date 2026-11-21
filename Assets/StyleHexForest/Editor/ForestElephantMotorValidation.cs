@@ -315,7 +315,9 @@ public static class ForestElephantMotorValidation
         float savedDistance = cam.distance, savedPitch = cam.pitch;
         var camera = cam.GetComponent<Camera>();
         float savedFov = camera.fieldOfView;
-        float maxCamYawStep = 0f;
+        float maxCamYawStep = 0f, maxCamAccel = 0f, lastCamRate = 0f;
+        bool trackAccel = false;
+        string maxAccelWhere = "";
         void CamStep(float steer, float throttle, int frames, bool held = false, float dx = 0f, float scroll = 0f)
         {
             for (int i = 0; i < frames; i++)
@@ -323,7 +325,17 @@ public static class ForestElephantMotorValidation
                 Step(steer, throttle);
                 float before = cam.yaw;
                 cam.Step(Dt, held, new Vector2(dx, 0f), i == 0 ? scroll : 0f);
-                if (!held) maxCamYawStep = Mathf.Max(maxCamYawStep, Mathf.Abs(Mathf.DeltaAngle(before, cam.yaw)));
+                float rate = Mathf.DeltaAngle(before, cam.yaw) / Dt;
+                if (!held) maxCamYawStep = Mathf.Max(maxCamYawStep, Mathf.Abs(rate) * Dt);
+                // Angular acceleration while following (not orbiting by hand, not action framing).
+                bool tracked = !held && cam.ActionBlend == 0f;
+                if (tracked && trackAccel && i > 0 && Mathf.Abs(rate - lastCamRate) / Dt > maxCamAccel)
+                {
+                    maxCamAccel = Mathf.Abs(rate - lastCamRate) / Dt;
+                    maxAccelWhere = $"steer {steer} throttle {throttle} frame {i}/{frames} rate {lastCamRate:F1}->{rate:F1} following {cam.Following} engage {cam.FollowEngage:F2}";
+                }
+                trackAccel = tracked;
+                lastCamRate = rate;
             }
         }
         float Heading() => motor.transform.eulerAngles.y;
@@ -357,6 +369,27 @@ public static class ForestElephantMotorValidation
         Check(Mathf.Abs(Mathf.DeltaAngle(camYaw, cam.yaw)) < 0.5f, "Camera followed a small steering correction inside the dead zone");
         CamStep(0f, 1f, Frames(3f));
         Check(CamOffset() < 1f, $"Camera did not recentre after walking straight ({CamOffset():F1} deg)");
+
+        // Leaving the dead zone eases in: the camera starts slowly instead of jumping to full speed.
+        CamStep(0f, 1f, Frames(3f));
+        float rampAccel = 0f, firstRate = -1f;
+        bool wasFollowing = cam.Following;
+        lastCamRate = 0f; trackAccel = false;
+        for (int i = 0; i < Frames(2f); i++)
+        {
+            float yawBefore2 = cam.yaw;
+            Step(1f, 1f);
+            cam.Step(Dt, false, Vector2.zero, 0f);
+            float rate = Mathf.DeltaAngle(yawBefore2, cam.yaw) / Dt;
+            if (i > 0) rampAccel = Mathf.Max(rampAccel, Mathf.Abs(rate - lastCamRate) / Dt);
+            if (!wasFollowing && cam.Following && firstRate < 0f) firstRate = Mathf.Abs(rate);
+            wasFollowing = cam.Following;
+            lastCamRate = rate;
+        }
+        Check(firstRate >= 0f && firstRate < 5f, $"Camera jumped to {firstRate:F1} deg/s on leaving the dead zone");
+        Check(rampAccel < 250f, $"Camera turn accelerates at up to {rampAccel:F0} deg/s^2 leaving the dead zone");
+        CamStep(0f, 1f, Frames(4f));
+        log.AppendLine($"camera dead zone exit: first frame {firstRate:F1} deg/s, peak acceleration {rampAccel:F0} deg/s^2");
 
         // Walking turn: the camera trails the heading and looks ahead into the turn.
         CamStep(1f, 1f, Frames(3f));
@@ -454,6 +487,25 @@ public static class ForestElephantMotorValidation
         CamStep(0f, 0f, 1, scroll: -100000f);
         Check(Mathf.Approximately(cam.TargetDistance, cam.maxDistance), "Zoom out not clamped");
         log.AppendLine($"zoom: {before:F1} m -> notch {before * Mathf.Exp(-120f * cam.zoomSensitivity):F1} m, range {cam.minDistance}-{cam.maxDistance} m");
+
+        Check(maxCamAccel < 400f, $"Camera follow accelerates at up to {maxCamAccel:F0} deg/s^2 ({maxAccelWhere})");
+        log.AppendLine($"camera follow: peak angular acceleration {maxCamAccel:F0} deg/s^2");
+
+        // See-through: the camera publishes the elephant's position to the Forest Toon shader.
+        cam.Step(Dt, false, Vector2.zero, 0f);
+        Vector4 fadeCenter = Shader.GetGlobalVector(ForestElephantCamera.FadeCenterId);
+        Check(fadeCenter.w == 1f && Vector3.Distance(fadeCenter, motor.transform.position + Vector3.up * cam.fadeCenterHeight) < 0.01f,
+            "See-through centre not set to the elephant");
+        cam.fadeOccluders = false;
+        cam.Step(Dt, false, Vector2.zero, 0f);
+        Check(Shader.GetGlobalVector(ForestElephantCamera.FadeCenterId).w == 0f, "See-through still on after switching it off");
+        cam.fadeOccluders = true;
+        var toon = Shader.Find("NPR Explorer/Forest Toon");
+        Check(toon && toon.FindPropertyIndex("_FadeOccluder") >= 0, "Forest Toon has no _FadeOccluder property");
+        foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+            foreach (var m in r.sharedMaterials)
+                if (m && m.shader == toon && m.name.Contains("Terrain") && m.GetFloat("_FadeOccluder") != 0f)
+                    throw new Exception($"Ground material {m.name} would fade");
 
         cam.actionCamera = savedActionCamera;
         cam.distance = savedDistance;

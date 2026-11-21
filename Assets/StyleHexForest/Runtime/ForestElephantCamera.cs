@@ -55,6 +55,12 @@ public sealed class ForestElephantCamera : MonoBehaviour
     [Range(0f, 45f)] public float followDeadZone = 15f;
     [Tooltip("After walking this long without turning, the camera recentres even inside the dead zone.")]
     [Min(0f)] public float recenterDelay = 1f;
+    [Tooltip("Seconds for the camera to ease into and out of following, so leaving the dead zone is not a jolt.")]
+    [Min(0.01f)] public float followEaseTime = 0.35f;
+    [Tooltip("Smooths the camera's turning speed. Higher is softer but trails more.")]
+    [Min(0.01f)] public float turnRateSmoothTime = 0.15f;
+    [Tooltip("Fastest the camera swings while following, in degrees per second.")]
+    [Min(1f)] public float maxFollowRate = 120f;
 
     [Header("Turning look-ahead")]
     [Tooltip("At a full walking or running turn, the camera trails the heading by this many degrees, showing the inside of the bend.")]
@@ -62,6 +68,18 @@ public sealed class ForestElephantCamera : MonoBehaviour
     [Tooltip("At a full turn, the look-at point shifts this far toward the turn, leaving room on screen for where the elephant is going.")]
     [Min(0f)] public float turnLookAhead = 1.5f;
     [Min(0.01f)] public float lookAheadSmoothTime = 0.5f;
+
+    [Header("See-through")]
+    [Tooltip("Dither-fade trees, rocks and bushes (Forest Toon materials) that block the view of the elephant.")]
+    public bool fadeOccluders = true;
+    [Tooltip("Radius around the elephant, in metres, inside which blockers fade.")]
+    [Min(0.1f)] public float fadeRadius = 2.6f;
+    [Tooltip("How visible a blocker stays at the centre of the faded area (0 = fully hidden).")]
+    [Range(0f, 1f)] public float fadeMinOpacity = 0.2f;
+    [Tooltip("Only things at least this much closer to the camera than the elephant fade, so the ground at its feet stays solid.")]
+    [Min(0f)] public float fadeDepthMargin = 1.5f;
+    [Tooltip("Height of the faded area's centre above the elephant's feet.")]
+    public float fadeCenterHeight = 1.6f;
 
     [Header("Running")]
     [Tooltip("Extra distance at full run.")]
@@ -104,6 +122,13 @@ public sealed class ForestElephantCamera : MonoBehaviour
     public float RunAmount => runAmount;
     /// <summary>True while the camera is swinging back behind the elephant.</summary>
     public bool Following => following;
+    /// <summary>Camera turning speed from following, in degrees per second.</summary>
+    public float FollowRate => followRate;
+    /// <summary>0..1, how strongly the camera is following the heading this frame.</summary>
+    public float FollowEngage => followEngage;
+
+    public static readonly int FadeCenterId = Shader.PropertyToID("_ElephantFadeCenter");
+    public static readonly int FadeParamsId = Shader.PropertyToID("_ElephantFadeParams");
     public string HintText =>
 #if ENABLE_INPUT_SYSTEM
         $"Mouse wheel   zoom camera\n{actionCameraKey}   action camera {(actionCamera ? "on" : "off")}";
@@ -135,6 +160,9 @@ public sealed class ForestElephantCamera : MonoBehaviour
     private bool returnBehind;
     private bool following;
     private float lastFollowGoal;
+    private float followRate;
+    private float followEngage;
+    private float followEngageVelocity;
     private bool hasFollowGoal;
     private float straightTime;
     private float lookAhead;
@@ -159,6 +187,7 @@ public sealed class ForestElephantCamera : MonoBehaviour
         distanceVelocity = 0f;
         actionBlend = actionBlendVelocity = 0f;
         actionActive = actionOverridden = returnBehind = following = hasFollowGoal = false;
+        followRate = followEngage = followEngageVelocity = 0f;
         straightTime = lookAhead = lookAheadVelocity = runAmount = runVelocity = 0f;
         if (!cam) cam = GetComponent<Camera>();
         if (cam && baseFov < 0f) baseFov = cam.fieldOfView;
@@ -193,6 +222,7 @@ public sealed class ForestElephantCamera : MonoBehaviour
         pivot = Vector3.SmoothDamp(pivot, target.position + offset, ref followVelocity,
             followSmoothTime, Mathf.Infinity, dt);
         PlaceCamera();
+        UpdateOccluderFade();
     }
 
     private void UpdateOrbit(bool held, Vector2 delta)
@@ -268,36 +298,59 @@ public sealed class ForestElephantCamera : MonoBehaviour
         {
             float goal = heading + framing.angle * framingSide;
             yaw = Mathf.SmoothDampAngle(yaw, goal, ref yawVelocity, actionBlendTime, Mathf.Infinity, dt);
+            following = hasFollowGoal = false;
+            followRate = followEngage = followEngageVelocity = 0f;
             return;
         }
-        if (!followHeading || looking || clock - lastManualOrbit <= manualOrbitHold) { following = hasFollowGoal = false; return; }
+        if (!followHeading || looking || clock - lastManualOrbit <= manualOrbitHold)
+        {
+            following = hasFollowGoal = false;
+            followRate = followEngage = followEngageVelocity = 0f;
+            return;
+        }
         bool movingForward = !motor || motor.Speed > followMinSpeed;
-        if (!movingForward && !returnBehind) { following = hasFollowGoal = false; return; }
 
         // Trail the heading a little in a turn so the inside of the bend is visible.
-        float turn = motor ? motor.TurnAmount * Mathf.Clamp01(motor.Speed / Mathf.Max(0.01f, motor.walkSpeed)) : 0f;
+        float turn = motor ? motor.TurnAmount * Mathf.Clamp01(Mathf.Max(0f, motor.Speed) / Mathf.Max(0.01f, motor.walkSpeed)) : 0f;
         float followGoal = heading - turn * turnLagAngle;
         float gap = Mathf.DeltaAngle(yaw, followGoal);
-        bool turning = motor && Mathf.Abs(motor.YawRate) > 5f;
-        straightTime = turning ? 0f : straightTime + dt;
-        // Dead zone with hysteresis: start following beyond the dead zone (or after walking straight for a while),
-        // then keep going until the camera is centred.
-        if (!following && (Mathf.Abs(gap) > followDeadZone || straightTime > recenterDelay || returnBehind)) following = true;
-        // Feed-forward: once following, turn with the goal so a steady turn does not leave the camera far behind.
-        float goalStep = hasFollowGoal ? Mathf.DeltaAngle(lastFollowGoal, followGoal) : 0f;
+        float goalRate = hasFollowGoal && dt > 0f ? Mathf.DeltaAngle(lastFollowGoal, followGoal) / dt : 0f;
         lastFollowGoal = followGoal;
         hasFollowGoal = true;
-        if (!following) { yawVelocity = 0f; return; }
-        yaw += goalStep;
-        gap = Mathf.DeltaAngle(yaw, followGoal);
-        float follow = Mathf.Lerp(headingFollowTime, runFollowTime, runAmount);
-        float smooth = Mathf.Lerp(follow, headingReturnTime, Mathf.InverseLerp(30f, 150f, Mathf.Abs(gap)));
-        yaw = Mathf.SmoothDampAngle(yaw, followGoal, ref yawVelocity, smooth, Mathf.Infinity, dt);
-        if (Mathf.Abs(gap) < 0.5f && !turning)
+        bool turning = motor && Mathf.Abs(motor.YawRate) > 5f;
+        straightTime = turning ? 0f : straightTime + dt;
+
+        if (!movingForward && !returnBehind) following = false;
+        // Dead zone with hysteresis: start following beyond the dead zone (or after walking straight for a while),
+        // then keep going until the camera is centred.
+        else if (!following && (Mathf.Abs(gap) > followDeadZone || (straightTime > recenterDelay && Mathf.Abs(gap) > 1f) || returnBehind))
+            following = true;
+        else if (following && Mathf.Abs(gap) < 0.5f && !turning)
         {
             following = false;
             returnBehind = false;
         }
+
+        // Ease in and out of following, and smooth the turning speed itself, so the camera accelerates and
+        // brakes instead of snapping between still and moving. The goal's own turn rate is fed forward so a
+        // steady turn does not leave the camera far behind.
+        followEngage = Mathf.Clamp01(Mathf.SmoothDamp(followEngage, following ? 1f : 0f, ref followEngageVelocity,
+            followEaseTime, Mathf.Infinity, dt));
+        float follow = Mathf.Lerp(headingFollowTime, runFollowTime, runAmount);
+        float smooth = Mathf.Lerp(follow, headingReturnTime, Mathf.InverseLerp(30f, 150f, Mathf.Abs(gap)));
+        float desired = followEngage * (goalRate * (movingForward ? 1f : 0f) + gap / smooth);
+        desired = Mathf.Clamp(desired, -maxFollowRate, maxFollowRate);
+        followRate = Mathf.Lerp(followRate, desired, 1f - Mathf.Exp(-dt / turnRateSmoothTime));
+        yaw += followRate * dt;
+    }
+
+    // Tells Forest Toon materials where the elephant is, so blockers in front of it dither-fade.
+    private void UpdateOccluderFade()
+    {
+        bool on = fadeOccluders && target && isActiveAndEnabled;
+        Vector3 center = target ? target.position + Vector3.up * fadeCenterHeight : Vector3.zero;
+        Shader.SetGlobalVector(FadeCenterId, new Vector4(center.x, center.y, center.z, on ? 1f : 0f));
+        Shader.SetGlobalVector(FadeParamsId, new Vector4(fadeRadius, fadeMinOpacity, fadeDepthMargin, 0f));
     }
 
     // Look-ahead toward the turn and the running pull-back, both smoothed.
@@ -398,6 +451,7 @@ public sealed class ForestElephantCamera : MonoBehaviour
     private void OnDisable()
     {
         ReleaseCursor();
+        Shader.SetGlobalVector(FadeCenterId, Vector4.zero);
         if (cam && baseFov > 0f) cam.fieldOfView = baseFov;
     }
 }
