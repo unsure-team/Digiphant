@@ -326,6 +326,7 @@ public static class ForestElephantMotorValidation
                 float before = cam.yaw;
                 cam.Step(Dt, held, new Vector2(dx, 0f), i == 0 ? scroll : 0f);
                 float rate = Mathf.DeltaAngle(before, cam.yaw) / Dt;
+                if (cam.InsideElephant(cam.transform.position)) throw new Exception($"Camera is inside the elephant: steer {steer} throttle {throttle} held {held} action {motor.CurrentAction} blend {cam.ActionBlend:F2} placed {cam.PlacedDistance:F2} wanted {cam.EffectiveDistance:F2} pitch {cam.EffectivePitch:F1}+{cam.AvoidPitch:F1} cam local {motor.transform.InverseTransformPoint(cam.transform.position)} body {cam.BodyBounds.center} {cam.BodyBounds.size}");
                 if (!held) maxCamYawStep = Mathf.Max(maxCamYawStep, Mathf.Abs(rate) * Dt);
                 // Angular acceleration while following (not orbiting by hand, not action framing).
                 bool tracked = !held && cam.ActionBlend == 0f;
@@ -491,21 +492,90 @@ public static class ForestElephantMotorValidation
         Check(maxCamAccel < 400f, $"Camera follow accelerates at up to {maxCamAccel:F0} deg/s^2 ({maxAccelWhere})");
         log.AppendLine($"camera follow: peak angular acceleration {maxCamAccel:F0} deg/s^2");
 
-        // See-through: the camera publishes the elephant's position to the Forest Toon shader.
-        cam.Step(Dt, false, Vector2.zero, 0f);
-        Vector4 fadeCenter = Shader.GetGlobalVector(ForestElephantCamera.FadeCenterId);
-        Check(fadeCenter.w == 1f && Vector3.Distance(fadeCenter, motor.transform.position + Vector3.up * cam.fadeCenterHeight) < 0.01f,
-            "See-through centre not set to the elephant");
-        cam.fadeOccluders = false;
-        cam.Step(Dt, false, Vector2.zero, 0f);
-        Check(Shader.GetGlobalVector(ForestElephantCamera.FadeCenterId).w == 0f, "See-through still on after switching it off");
-        cam.fadeOccluders = true;
+        // See-through and collision. Standing still, camera snapped behind.
         var toon = Shader.Find("NPR Explorer/Forest Toon");
-        Check(toon && toon.FindPropertyIndex("_FadeOccluder") >= 0, "Forest Toon has no _FadeOccluder property");
+        Check(toon && toon.FindPropertyIndex("_FadeOccluder") >= 0 && toon.FindPropertyIndex("_ObjectFade") >= 0,
+            "Forest Toon is missing _FadeOccluder or _ObjectFade");
         foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
             foreach (var m in r.sharedMaterials)
-                if (m && m.shader == toon && m.name.Contains("Terrain") && m.GetFloat("_FadeOccluder") != 0f)
+                if (m && m.shader == toon && (m.name.Contains("Terrain") || m.name.Contains("Grass") || m.name.Contains("Floor")) && m.GetFloat("_FadeOccluder") != 0f)
                     throw new Exception($"Ground material {m.name} would fade");
+        Check(cam.FadeGroupCount > 0, "No see-through objects found in the scene");
+        Check(cam.BakedFadeGroupCount >= cam.FadeGroupCount * 0.9f,
+            $"Only {cam.BakedFadeGroupCount} of {cam.FadeGroupCount} see-through objects have baked volumes; run Tools/StyleHex Forest/Bake Occluder Proxies");
+        log.AppendLine($"see-through objects: {cam.FadeGroupCount}, with baked volumes {cam.BakedFadeGroupCount}");
+        CamStep(0f, 0f, Frames(1f));
+        cam.SnapToTarget();
+        CamStep(0f, 0f, Frames(0.5f));
+        var leavesMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/StyleHexForest/Materials/SH Leaves Broadleaf.mat");
+        Check(leavesMaterial, "Leaves material not found");
+        Vector3 camPivot = motor.transform.position + cam.targetOffset;
+        Vector3 midway = Vector3.Lerp(camPivot, cam.transform.position, 0.6f);
+        // A test "tree": a leaf-material block with its own collision hull, like the UE trees (UCX_ siblings).
+        var tree = new GameObject("Validation Tree");
+        var leaves = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        UnityEngine.Object.DestroyImmediate(leaves.GetComponent<Collider>());
+        leaves.name = "Leaves";
+        leaves.transform.SetParent(tree.transform, false);
+        leaves.GetComponent<Renderer>().sharedMaterial = leavesMaterial;
+        var hull = new GameObject("UCX_Validation Tree").AddComponent<BoxCollider>();
+        hull.transform.SetParent(tree.transform, false);
+        tree.transform.position = midway;
+        tree.transform.localScale = new Vector3(3f, 6f, 1f);
+        tree.transform.rotation = Quaternion.LookRotation(motor.transform.forward);
+        cam.RefreshOccluders();
+        Physics.SyncTransforms();
+        var leafRenderer = leaves.GetComponent<Renderer>();
+        Check(!cam.IsCameraObstacle(hull), "Tree hull still counts as a camera obstacle");
+        float wantedDistance = cam.EffectiveDistance;
+        CamStep(0f, 0f, Frames(0.6f));
+        Check(Mathf.Abs(cam.PlacedDistance - wantedDistance) < 0.05f, $"Tree pushed the camera in: {cam.PlacedDistance:F2} of {wantedDistance:F2} m");
+        Check(Mathf.Abs(cam.FadeOpacityOf(leafRenderer) - cam.fadeMinOpacity) < 0.01f && leafRenderer.HasPropertyBlock(),
+            $"Blocking tree opacity {cam.FadeOpacityOf(leafRenderer):F2}, expected {cam.fadeMinOpacity}");
+        cam.collideWithFadeable = true;
+        CamStep(0f, 0f, 2);
+        Check(cam.PlacedDistance < wantedDistance - 1f, "collideWithFadeable did not make the tree an obstacle again");
+        cam.collideWithFadeable = false;
+        // Orbit 90 degrees so the tree is out of the sight line (scenery is treated as static, so it is not moved).
+        float maxOutStep = 0f, lastPlaced = cam.PlacedDistance;
+        for (int i = 0; i < Frames(2f); i++)
+        {
+            bool orbiting = i < Frames(0.5f);
+            CamStep(0f, 0f, 1, held: orbiting, dx: orbiting ? 90f / cam.mouseSensitivity / Frames(0.5f) : 0f);
+            maxOutStep = Mathf.Max(maxOutStep, cam.PlacedDistance - lastPlaced);
+            lastPlaced = cam.PlacedDistance;
+        }
+        Check(cam.FadeOpacityOf(leafRenderer) == 1f && !leafRenderer.HasPropertyBlock(), "Tree did not fade back in after it stopped blocking");
+        Check(maxOutStep < 0.3f, $"Camera jumped {maxOutStep:F2} m in one frame moving back out");
+        log.AppendLine($"see-through: whole tree faded to {cam.fadeMinOpacity}, camera kept {wantedDistance:F1} m through it, eased out (max {maxOutStep:F2} m/frame)");
+
+        // A wall close behind the elephant: the camera tilts up over the body instead of entering it.
+        cam.SnapToTarget();
+        CamStep(0f, 0f, Frames(0.2f));
+        var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        wall.name = "Validation Wall";
+        wall.transform.localScale = new Vector3(12f, 12f, 0.5f);
+        wall.transform.rotation = Quaternion.LookRotation(motor.transform.forward);
+        Bounds body = cam.BodyBounds;
+        Vector3 rump = motor.transform.TransformPoint(body.center - new Vector3(0f, 0f, body.extents.z));
+        wall.transform.position = rump - motor.transform.forward * 0.55f;
+        Physics.SyncTransforms();
+        bool everInside = false;
+        for (int i = 0; i < Frames(1.5f); i++)
+        {
+            CamStep(0f, 0f, 1);
+            everInside |= cam.InsideElephant(cam.transform.position);
+        }
+        Check(!everInside, "Camera entered the elephant when a wall pushed it in");
+        Check(cam.AvoidPitch > 5f, $"Camera only tilted {cam.AvoidPitch:F1} degrees to clear the wall; placed {cam.PlacedDistance:F2} of {cam.EffectiveDistance:F2} m, body {body.center} {body.size}, rump {motor.transform.InverseTransformPoint(rump)}, cam local {motor.transform.InverseTransformPoint(cam.transform.position)}");
+        float wallSide = Vector3.Dot(cam.transform.position - wall.transform.position, -motor.transform.forward);
+        log.AppendLine($"body box {body.size} at {body.center}");
+        log.AppendLine($"wall behind the elephant: tilted up {cam.AvoidPitch:F0} deg, camera stayed outside the body ({(wallSide < 0f ? "in front of" : "behind")} the wall)");
+        UnityEngine.Object.DestroyImmediate(wall);
+        UnityEngine.Object.DestroyImmediate(tree);
+        cam.RefreshOccluders();
+        CamStep(0f, 0f, Frames(1.5f));
+        Check(cam.AvoidPitch < 0.5f, "Camera did not tilt back down after the wall was removed");
 
         cam.actionCamera = savedActionCamera;
         cam.distance = savedDistance;
