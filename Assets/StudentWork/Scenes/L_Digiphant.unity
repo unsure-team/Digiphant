@@ -11827,6 +11827,7 @@ MonoBehaviour:
   zoomSmoothTime: 0.15
   actionCamera: 1
   actionCameraKey: 36
+  freeCursorKey: 3
   actionBlendTime: 0.9
   eatFraming:
     angle: 130
@@ -33925,6 +33926,242 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 3ef9d92dfa3bb42da8f0071e94ac1a21, type: 3}
   m_PrefabInstance: {fileID: 1412483705}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1421761804
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1421761808}
+  - component: {fileID: 1421761807}
+  - component: {fileID: 1421761806}
+  - component: {fileID: 1421761805}
+  m_Layer: 0
+  m_Name: DigiPhant Camera Input
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1421761805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1421761804}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5ff64e8141ea4930b59c5a5c5ed52d0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ElephantCameraPoseLayer
+  controller: {fileID: 1421761807}
+  motor: {fileID: 84539603}
+  layers:
+  - control: Front left leg
+    bones:
+    - {fileID: 1020178550}
+    localAxis: {x: 0.00029824962, y: -0.00012127289, z: 0.99999994}
+    degrees: -25
+    weightWhileMoving: 0
+  - control: Front right leg
+    bones:
+    - {fileID: 1489397965}
+    localAxis: {x: -0.00039205662, y: -0.0009601266, z: 0.99999946}
+    degrees: -25
+    weightWhileMoving: 0
+  - control: Rear left leg
+    bones:
+    - {fileID: 1613027384}
+    localAxis: {x: -0.00029802968, y: -0.000045836896, z: 0.99999994}
+    degrees: -25
+    weightWhileMoving: 0
+  - control: Rear right leg
+    bones:
+    - {fileID: 968005565}
+    localAxis: {x: 0.00000009381667, y: -0.0000008931267, z: 1}
+    degrees: -25
+    weightWhileMoving: 0
+  - control: Head turn
+    bones:
+    - {fileID: 321999199}
+    localAxis: {x: -0.09611672, y: 0.99537003, z: -0.000000013560558}
+    degrees: 25
+    weightWhileMoving: 1
+  - control: Trunk curl
+    bones:
+    - {fileID: 1485144975}
+    - {fileID: 7168497}
+    - {fileID: 760159379}
+    - {fileID: 1179575467}
+    - {fileID: 1910391065}
+    - {fileID: 606103614}
+    - {fileID: 2129869140}
+    localAxis: {x: 0.000029326191, y: -0.00000027667923, z: 1}
+    degrees: 12
+    weightWhileMoving: 1
+  - control: Left ear
+    bones:
+    - {fileID: 325881982}
+    localAxis: {x: -0.104688, y: -0.994387, z: -0.015331861}
+    degrees: 25
+    weightWhileMoving: 1
+  - control: Right ear
+    bones:
+    - {fileID: 1465655244}
+    localAxis: {x: 0.104653455, y: 0.99439126, z: 0.015289649}
+    degrees: -25
+    weightWhileMoving: 1
+  - control: Tail sway
+    bones:
+    - {fileID: 211500460}
+    localAxis: {x: 0.94737774, y: -0.3201176, z: -0.00000037131582}
+    degrees: 30
+    weightWhileMoving: 1
+  hideMotorKeyHints: 1
+--- !u!114 &1421761806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1421761804}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a74b735e6264ee989fe946552db2016, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DigiPhant.DigiPhantCameraPreview
+  autoStartBridge: 1
+  cameraIndex: 0
+  showPreview: 1
+--- !u!114 &1421761807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1421761804}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d5b7343959ed463f9c888248fe5a6c3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DigiPhant.DigiPhantController
+  inputMode: 0
+  performerCount: 3
+  upperBodyOnly: 0
+  controls:
+  - label: Front left leg
+    performer: 1
+    movement: 2
+    bones: []
+    localAxis: {x: 0, y: 0, z: 1}
+    degrees: 20
+    sensitivity: 1
+    smoothing: 8
+    testValue: 0
+    locomotionWeight: 1
+  - label: Front right leg
+    performer: 1
+    movement: 3
+    bones: []
+    localAxis: {x: 0, y: 0, z: 1}
+    degrees: 20
+    sensitivity: 1
+    smoothing: 8
+    testValue: 0
+    locomotionWeight: 1
+  - label: Rear left leg
+    performer: 2
+    movement: 2
+    bones: []
+    localAxis: {x: 0, y: 0, z: 1}
+    degrees: 20
+    sensitivity: 1
+    smoothing: 8
+    testValue: 0
+    locomotionWeight: 1
+  - label: Rear right leg
+    performer: 2
+    movement: 3
+    bones: []
+    localAxis: {x: 0, y: 0, z: 1}
+    degrees: 20
+    sensitivity: 1
+    smoothing: 8
+    testValue: 0
+    locomotionWeight: 1
+  - label: Head turn
+    performer: 3
+    movement: 4
+    bones: []
+    localAxis: {x: 0, y: 0, z: 1}
+    degrees: 20
+    sensitivity: 1
+    smoothing: 8
+    testValue: 0
+    locomotionWeight: 1
+  - label: Trunk curl
+    performer: 3
+    movement: 1
+    bones: []
+    localAxis: {x: 0, y: 0, z: 1}
+    degrees: 20
+    sensitivity: 1
+    smoothing: 8
+    testValue: 0
+    locomotionWeight: 1
+  - label: Left ear
+    performer: 3
+    movement: 5
+    bones: []
+    localAxis: {x: 0, y: 0, z: 1}
+    degrees: 20
+    sensitivity: 1
+    smoothing: 8
+    testValue: 0
+    locomotionWeight: 1
+  - label: Right ear
+    performer: 3
+    movement: 5
+    bones: []
+    localAxis: {x: 0, y: 0, z: 1}
+    degrees: 20
+    sensitivity: 1
+    smoothing: 8
+    testValue: 0
+    locomotionWeight: 1
+  - label: Tail sway
+    performer: 2
+    movement: 4
+    bones: []
+    localAxis: {x: 0, y: 0, z: 1}
+    degrees: 20
+    sensitivity: 1
+    smoothing: 8
+    testValue: 0
+    locomotionWeight: 1
+  port: 5055
+  minimumConfidence: 0.5
+  trackingTimeout: 0.5
+  showControls: 1
+  showCameraPreview: 1
+--- !u!4 &1421761808
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1421761804}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1425007178
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -51806,3 +52043,4 @@ SceneRoots:
   - {fileID: 1719802047}
   - {fileID: 516574489}
   - {fileID: 772903968}
+  - {fileID: 1421761808}
