@@ -406,7 +406,8 @@ public sealed class ForestElephantCamera : MonoBehaviour
 
     private void UpdateOrbit(bool held, Vector2 delta)
     {
-        if (!held) suppressUntilRelease = false;
+        // In free-look mode, only Escape or loss of focus suspends mouse look.
+        // Left click in ReadInput resumes it; no right-button hold is required.
         bool shouldLook = held && !suppressUntilRelease;
         if (shouldLook && !looking)
         {
@@ -422,6 +423,9 @@ public sealed class ForestElephantCamera : MonoBehaviour
         }
         else if (!shouldLook) ReleaseCursor();
         if (!looking) return;
+        // Only count actual mouse movement as manual camera input.
+        // This preserves idle auto-follow and action-camera framing.
+        if (delta.sqrMagnitude < 0.0001f) return;
         lastManualOrbit = clock;
         yawVelocity = 0f;
         returnBehind = false;
@@ -481,7 +485,7 @@ public sealed class ForestElephantCamera : MonoBehaviour
             followRate = followEngage = followEngageVelocity = 0f;
             return;
         }
-        if (!followHeading || looking || clock - lastManualOrbit <= manualOrbitHold)
+        if (!followHeading || clock - lastManualOrbit <= manualOrbitHold)
         {
             following = hasFollowGoal = false;
             followRate = followEngage = followEngageVelocity = 0f;
@@ -727,9 +731,11 @@ public sealed class ForestElephantCamera : MonoBehaviour
 #if ENABLE_INPUT_SYSTEM
         if (Mouse.current != null)
         {
-            held = Mouse.current.rightButton.isPressed;
+            held = true; // Free mouse-look: no right mouse button needed.
             delta = Mouse.current.delta.ReadValue();
             scroll = Mouse.current.scroll.ReadValue().y;
+            if (Mouse.current.leftButton.wasPressedThisFrame)
+                suppressUntilRelease = false; // Click Game view to re-lock after Escape.
         }
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null)
@@ -738,7 +744,9 @@ public sealed class ForestElephantCamera : MonoBehaviour
             if (actionCameraKey != Key.None) toggleAction = keyboard[actionCameraKey].wasPressedThisFrame;
         }
 #elif ENABLE_LEGACY_INPUT_MANAGER
-        held = Input.GetMouseButton(1);
+        held = true; // Free mouse-look: no right mouse button needed.
+        if (Input.GetMouseButtonDown(0))
+            suppressUntilRelease = false; // Click Game view to re-lock after Escape.
         delta = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * 10f;
         scroll = Input.mouseScrollDelta.y * 120f;
         escape = Input.GetKeyDown(KeyCode.Escape);
