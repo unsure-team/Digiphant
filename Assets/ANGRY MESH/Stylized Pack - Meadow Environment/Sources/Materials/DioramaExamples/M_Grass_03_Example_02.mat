@@ -156,6 +156,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _AddPrecomputedVelocity: 1
+    - _AlphaClip: 0
     - _AlphaCutoff: 0.5
     - _BaseAOIntensity: 0.491
     - _BaseAlbedoBrightness: 1
@@ -176,6 +178,8 @@ Material:
     - _BaseUVScale: 1
     - _BottomColorContrast: 1.2
     - _BottomColorOffset: 1
+    - _BottomDitherContrast: 3
+    - _BottomDitherOffset: 0
     - _BumpScale: 1
     - _BumpScale1: 1
     - _BumpScale2: 1
@@ -191,6 +195,7 @@ Material:
     - _Divide: 1
     - _DstBlend: 0
     - _EnableBottomColor: 1
+    - _EnableBottomDither: 0
     - _EnableDetail: 0
     - _EnableDetail1: 0
     - _EnableSmoothnessWaves: 1
@@ -243,6 +248,7 @@ Material:
     - _WindGrassScale: 1
     - _WindGrassSpeed: 1
     - _WindGrassTurbulence: 1
+    - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     - __dirty: 1
     m_Colors:
@@ -262,3 +268,4 @@ Material:
     - _Vector0: {r: 0, g: 0, b: 0, a: 0}
     - _Vector1: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1

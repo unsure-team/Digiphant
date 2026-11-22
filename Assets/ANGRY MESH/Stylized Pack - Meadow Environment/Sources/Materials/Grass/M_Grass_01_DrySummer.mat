@@ -158,6 +158,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _AddPrecomputedVelocity: 1
+    - _AlphaClip: 0
     - _AlphaCutoff: 0.5
     - _BaseAOIntensity: 0.491
     - _BaseAlbedoBrightness: 1.2
@@ -262,6 +263,7 @@ Material:
     - _WindGrassScale: 1
     - _WindGrassSpeed: 1
     - _WindGrassTurbulence: 1
+    - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     - __dirty: 1
     m_Colors:

@@ -175,6 +175,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _ASPT_TopLayerContrast: 1
+    - _AddPrecomputedVelocity: 1
+    - _AlphaClip: 0
     - _AlphaCutoff: 0.5
     - _BaseAOIntensity: 0.491
     - _BaseAlbedoBrightness: 1
@@ -281,6 +283,7 @@ Material:
     - _WindTreeFlexibility: 1
     - _WindTreeFlexibility1: 1
     - _WindTreeSpeed: 1
+    - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     - __dirty: 1
     m_Colors:
@@ -299,3 +302,4 @@ Material:
     - _TopLayerAlbedoColor: {r: 0.5019608, g: 0.5019608, b: 0.5019608, a: 0.5019608}
     - _Vector0: {r: 1, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1
