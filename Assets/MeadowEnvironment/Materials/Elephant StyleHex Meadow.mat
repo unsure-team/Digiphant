@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Elephant StyleHex Meadow
+  m_Shader: {fileID: 4800000, guid: 9758500ef662a44a49277a7808ef00d5, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 02e8bb4ae7386864b9aa9fc37833f9cf, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 0f09a09f5bc17eb4aa5651b2d9babc03, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AmbientStrength: 0.55
+    - _BandSoftness: 0.14
+    - _BounceStrength: 0.15
+    - _BumpScale: 1.2
+    - _FeatureRetention: 1
+    - _GradientMaxY: 3
+    - _GradientMinY: 0.2
+    - _LightIntensityResponse: 0.25
+    - _LightReference: 1.031
+    - _LightThreshold: 0.6
+    - _NormalDetailInfluence: 0.6
+    - _NormalSmoothing: 0.15
+    - _RimPower: 3.5
+    - _RimStrength: 0.16
+    - _ShadowStrength: 0.55
+    - _ShadowThreshold: 0.3
+    - _TextureColorMix: 0.2
+    - _TextureMipBias: 0.75
+    - _TextureStrength: 0.6
+    m_Colors:
+    - _BounceColor: {r: 0.54999995, g: 0.62, b: 0.34999996, a: 1}
+    - _EyeRectA: {r: 0.013, g: 0.007, b: 0.143, a: 0.136}
+    - _EyeRectB: {r: 0.864, g: 0.005, b: 0.994, a: 0.135}
+    - _GradientBottom: {r: 0.46, g: 0.45, b: 0.47, a: 1}
+    - _GradientTop: {r: 0.64, g: 0.62, b: 0.61, a: 1}
+    - _IvoryColor: {r: 0.96999997, g: 0.93, b: 0.8, a: 1}
+    - _LightColor: {r: 1, g: 0.97999996, b: 0.92, a: 1}
+    - _MidColor: {r: 0.8, g: 0.83, b: 0.88, a: 1}
+    - _RimColor: {r: 1, g: 0.96999997, b: 0.88, a: 1}
+    - _ShadowColor: {r: 0.5, g: 0.55, b: 0.7, a: 1}
+    - _TuskRectA: {r: 0.012, g: 0.166, b: 0.13, a: 0.478}
+    - _TuskRectB: {r: 0.875, g: 0.163, b: 0.991, a: 0.472}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
