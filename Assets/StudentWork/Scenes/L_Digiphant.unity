@@ -2128,6 +2128,10 @@ MonoBehaviour:
   turnClipDegreesPerCycle: 40
   maxBodyBend: 20
   maxBodyLean: 6
+  slideAroundObstacles: 1
+  obstacleLookAhead: 1.2
+  obstacleTurnSpeed: 70
+  stuckSpeedRatio: 0.3
   jumpHeight: 1.2
   gravity: -20
   airTurnFactor: 0.3
@@ -33991,6 +33995,7 @@ GameObject:
   - component: {fileID: 1421761806}
   - component: {fileID: 1421761805}
   - component: {fileID: 1421761809}
+  - component: {fileID: 1421761810}
   m_Layer: 0
   m_Name: DigiPhant Camera Input
   m_TagString: Untagged
@@ -34237,6 +34242,41 @@ MonoBehaviour:
   minimumConfidence: 0.8
   holdSeconds: 0.5
   repeatWhileHeld: 0
+--- !u!114 &1421761810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1421761804}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 879a6c939cdd14b28a381ed71bb0b295, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ElephantCameraLocomotion
+  controller: {fileID: 1421761807}
+  motor: {fileID: 84539603}
+  pictureCards: {fileID: 1421761809}
+  enableLocomotion: 1
+  forward:
+    combination: 1
+    sources:
+    - performer: 1
+      movement: 0
+      weight: 1
+    sensitivity: 1
+    deadZone: 0.12
+  steering:
+    combination: 1
+    sources:
+    - performer: 1
+      movement: 4
+      weight: 1
+    sensitivity: 1
+    deadZone: 0.12
+  runThreshold: 0.65
+  inputSmoothing: 6
+  pauseWhileCardShown: 1
 --- !u!1001 &1425007178
 PrefabInstance:
   m_ObjectHideFlags: 0
