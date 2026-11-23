@@ -189,6 +189,8 @@ Material:
     - _ASP_GlobalTreeAO: 1
     - _ASP_GlobalTreeSSSAOInfluence: 1
     - _ASP_GlobalTreeSSSIntensity: 1
+    - _AddPrecomputedVelocity: 1
+    - _AlphaClip: 0
     - _AlphaCutoff: 0.5
     - _BaseAOIntensity: 0.491
     - _BaseAlbedoBrightness: 1
@@ -372,6 +374,7 @@ Material:
     - _WindTreeFlexibility1: 1
     - _WindTreeScale: 0.5
     - _WindTreeSpeed: 5
+    - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     - __dirty: 1
     m_Colors:
@@ -410,3 +413,4 @@ Material:
     - _Vector5: {r: 1.9, g: 0, b: 0, a: 0}
     - _Vector6: {r: 0, g: 1.23, b: 0, a: 0}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1
