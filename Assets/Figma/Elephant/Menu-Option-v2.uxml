@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <Style src="tokens.uss" />
+    <Style src="Menu-Option-v2.uss" />
+    <ui:VisualElement class="menu-option-v2">
+        <ui:Label name="text-0" text="RESUME" class="unity-label menu-option-v2__e" />
+        <ui:VisualElement class="menu-option-v2__e-2">
+            <ui:VisualElement class="menu-option-v2__e-3" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
