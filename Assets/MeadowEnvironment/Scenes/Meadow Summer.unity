@@ -13450,6 +13450,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5627196385186026061, guid: b835c8eae5789c54790a436d007077d3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 71259115}
+    - targetCorrespondingSourceObject: {fileID: 5627196385186026061, guid: b835c8eae5789c54790a436d007077d3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 71259117}
   m_SourcePrefab: {fileID: 100100000, guid: b835c8eae5789c54790a436d007077d3, type: 3}
 --- !u!4 &71259113 stripped
 Transform:
@@ -13474,6 +13477,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Look
+--- !u!136 &71259117
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 71259114}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.22816677
+  m_Height: 1.4045364
+  m_Direction: 2
+  m_Center: {x: -0.0052921474, y: 0.33398366, z: -0.051394284}
 --- !u!1001 &71942878
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14785,6 +14811,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6715432611903723524, guid: 3b07fec5710cf60488d9dbe3a69bfe30, type: 3}
       insertIndex: -1
       addedObject: {fileID: 79356826}
+    - targetCorrespondingSourceObject: {fileID: 6715432611903723524, guid: 3b07fec5710cf60488d9dbe3a69bfe30, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 79356828}
   m_SourcePrefab: {fileID: 100100000, guid: 3b07fec5710cf60488d9dbe3a69bfe30, type: 3}
 --- !u!4 &79356824 stripped
 Transform:
@@ -14809,6 +14838,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Graze
+--- !u!136 &79356828
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 79356825}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.11851804
+  m_Height: 0.4932214
+  m_Direction: 2
+  m_Center: {x: -0.0028682053, y: 0.13851804, z: 0.029929608}
 --- !u!1001 &80113674
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15822,6 +15874,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 598880429849891077, guid: 61deacbede0365a45a65ef4962bc9d0f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 84368158}
+    - targetCorrespondingSourceObject: {fileID: 598880429849891077, guid: 61deacbede0365a45a65ef4962bc9d0f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 84368160}
   m_SourcePrefab: {fileID: 100100000, guid: 61deacbede0365a45a65ef4962bc9d0f, type: 3}
 --- !u!4 &84368156 stripped
 Transform:
@@ -15846,6 +15901,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Graze
+--- !u!136 &84368160
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 84368157}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.50864446
+  m_Height: 2.2272484
+  m_Direction: 2
+  m_Center: {x: -0.0016649961, y: 0.59359646, z: 0.13816392}
 --- !u!1 &84539601
 GameObject:
   m_ObjectHideFlags: 0
@@ -41197,6 +41275,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4346166949158906401, guid: cde764826db24a049bed253ec90f59f2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 230625725}
+    - targetCorrespondingSourceObject: {fileID: 4346166949158906401, guid: cde764826db24a049bed253ec90f59f2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 230625727}
   m_SourcePrefab: {fileID: 100100000, guid: cde764826db24a049bed253ec90f59f2, type: 3}
 --- !u!4 &230625723 stripped
 Transform:
@@ -41221,6 +41302,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Look
+--- !u!136 &230625727
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230625724}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.6559558
+  m_Height: 2.2646565
+  m_Direction: 2
+  m_Center: {x: 0.009293377, y: 0.72679216, z: 0.3400939}
 --- !u!1001 &231650361
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -84605,6 +84709,84 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6570698250352059484, guid: a88e30c52305fa0499c78d9438785093, type: 3}
   m_PrefabInstance: {fileID: 459076739}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &459837520
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 459837523}
+  - component: {fileID: 459837522}
+  - component: {fileID: 459837521}
+  m_Layer: 0
+  m_Name: Minimap
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &459837521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 459837520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 241e127a9c45f4f4aa4e22fc65af93fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeadowMinimap
+  map: {fileID: 2800000, guid: 4755fa58601fd4e53b54131fa00a40b2, type: 3}
+  worldMin: {x: -73.55, y: -88.94}
+  worldSize: {x: 154.63, y: 198.69}
+  player: {fileID: 84539602}
+  animalsRoot: {fileID: 1322344018}
+  playerColor: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
+  animalColor: {r: 0.9490196, g: 0.60784316, b: 0.21960784, a: 1}
+  longSide: 280
+  margin: 24
+  toggleKey: 28
+--- !u!114 &459837522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 459837520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: f98b69f14c68946a38ce81194928a925, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 0}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &459837523
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 459837520}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &460400958
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -90738,6 +90920,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5975695583341958376, guid: 7bbe44edbaaa2ea40a787c418aa2680e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 492992897}
+    - targetCorrespondingSourceObject: {fileID: 5975695583341958376, guid: 7bbe44edbaaa2ea40a787c418aa2680e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 492992899}
   m_SourcePrefab: {fileID: 100100000, guid: 7bbe44edbaaa2ea40a787c418aa2680e, type: 3}
 --- !u!4 &492992895 stripped
 Transform:
@@ -90762,6 +90947,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Look
+--- !u!136 &492992899
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 492992896}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.09705281
+  m_Height: 0.55493146
+  m_Direction: 2
+  m_Center: {x: -0.019506417, y: 0.11705281, z: -0.10665053}
 --- !u!1001 &493239520
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -111840,6 +112048,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8827932438096727951, guid: 86942e9003800674593efa58f27aa5b6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 605552761}
+    - targetCorrespondingSourceObject: {fileID: 8827932438096727951, guid: 86942e9003800674593efa58f27aa5b6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 605552763}
   m_SourcePrefab: {fileID: 100100000, guid: 86942e9003800674593efa58f27aa5b6, type: 3}
 --- !u!4 &605552759 stripped
 Transform:
@@ -111864,6 +112075,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Sleep
+--- !u!136 &605552763
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 605552760}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.8105897
+  m_Height: 3.1819952
+  m_Direction: 2
+  m_Center: {x: -0.0025560856, y: 0.94790995, z: 0.13949609}
 --- !u!1 &606103613
 GameObject:
   m_ObjectHideFlags: 0
@@ -151064,6 +151298,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1286067957803473095, guid: 54e4aa15c0e39b745b1fdbee5d1326a3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 833037054}
+    - targetCorrespondingSourceObject: {fileID: 1286067957803473095, guid: 54e4aa15c0e39b745b1fdbee5d1326a3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 833037056}
   m_SourcePrefab: {fileID: 100100000, guid: 54e4aa15c0e39b745b1fdbee5d1326a3, type: 3}
 --- !u!4 &833037052 stripped
 Transform:
@@ -151088,6 +151325,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Graze
+--- !u!136 &833037056
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 833037053}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5730149
+  m_Height: 2.3886971
+  m_Direction: 2
+  m_Center: {x: -0.0058295727, y: 0.7368976, z: 0.2444638}
 --- !u!1001 &833265471
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -177927,6 +178187,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6411781382037218190, guid: 4c42f6f1207891d49bf3b08e6a0f75e4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 974591699}
+    - targetCorrespondingSourceObject: {fileID: 6411781382037218190, guid: 4c42f6f1207891d49bf3b08e6a0f75e4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 974591701}
   m_SourcePrefab: {fileID: 100100000, guid: 4c42f6f1207891d49bf3b08e6a0f75e4, type: 3}
 --- !u!4 &974591697 stripped
 Transform:
@@ -177951,6 +178214,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Idle
+--- !u!136 &974591701
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 974591698}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5086444
+  m_Height: 2.2272494
+  m_Direction: 2
+  m_Center: {x: -0.001665771, y: 0.5935967, z: 0.13816512}
 --- !u!1001 &974838013
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -194034,6 +194320,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2352574299622616317, guid: 30a6d0f5629368e4abe48a7e39849493, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1056966127}
+    - targetCorrespondingSourceObject: {fileID: 2352574299622616317, guid: 30a6d0f5629368e4abe48a7e39849493, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1056966129}
   m_SourcePrefab: {fileID: 100100000, guid: 30a6d0f5629368e4abe48a7e39849493, type: 3}
 --- !u!4 &1056966125 stripped
 Transform:
@@ -194058,6 +194347,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Idle
+--- !u!136 &1056966129
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1056966126}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.11851844
+  m_Height: 0.493224
+  m_Direction: 2
+  m_Center: {x: -0.0028678328, y: 0.13851844, z: 0.029929578}
 --- !u!1 &1057069853
 GameObject:
   m_ObjectHideFlags: 0
@@ -247328,6 +247640,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 770488143488089232, guid: 741d3aab52beb7e46bf290457db75113, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1335106569}
+    - targetCorrespondingSourceObject: {fileID: 770488143488089232, guid: 741d3aab52beb7e46bf290457db75113, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1335106571}
   m_SourcePrefab: {fileID: 100100000, guid: 741d3aab52beb7e46bf290457db75113, type: 3}
 --- !u!4 &1335106567 stripped
 Transform:
@@ -247352,6 +247667,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Graze
+--- !u!136 &1335106571
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335106568}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.0885823
+  m_Height: 0.28967515
+  m_Direction: 2
+  m_Center: {x: 0.00015484542, y: 0.1085823, z: -0.0033129603}
 --- !u!1001 &1335297539
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -295702,6 +296040,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 770488143488089232, guid: 741d3aab52beb7e46bf290457db75113, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1614869545}
+    - targetCorrespondingSourceObject: {fileID: 770488143488089232, guid: 741d3aab52beb7e46bf290457db75113, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1614869547}
   m_SourcePrefab: {fileID: 100100000, guid: 741d3aab52beb7e46bf290457db75113, type: 3}
 --- !u!4 &1614869543 stripped
 Transform:
@@ -295726,6 +296067,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Idle
+--- !u!136 &1614869547
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1614869544}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.0885823
+  m_Height: 0.2896751
+  m_Direction: 2
+  m_Center: {x: 0.00015494972, y: 0.1085823, z: -0.0033131838}
 --- !u!1001 &1615423300
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -323766,6 +324130,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5599380016988428654, guid: 37f113b1beb68604291b3317eb9172fa, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1776477731}
+    - targetCorrespondingSourceObject: {fileID: 5599380016988428654, guid: 37f113b1beb68604291b3317eb9172fa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1776477733}
   m_SourcePrefab: {fileID: 100100000, guid: 37f113b1beb68604291b3317eb9172fa, type: 3}
 --- !u!4 &1776477729 stripped
 Transform:
@@ -323790,6 +324157,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Rest
+--- !u!136 &1776477733
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1776477730}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5735943
+  m_Height: 2.3992288
+  m_Direction: 2
+  m_Center: {x: -0.006474316, y: 0.7368977, z: 0.25000894}
 --- !u!1001 &1777345371
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -346024,6 +346414,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3774555703015259829, guid: 28dee22f35c4ce3428a71750305f8037, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1899044082}
+    - targetCorrespondingSourceObject: {fileID: 3774555703015259829, guid: 28dee22f35c4ce3428a71750305f8037, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1899044084}
   m_SourcePrefab: {fileID: 100100000, guid: 28dee22f35c4ce3428a71750305f8037, type: 3}
 --- !u!4 &1899044080 stripped
 Transform:
@@ -346048,6 +346441,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Graze
+--- !u!136 &1899044084
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1899044081}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.65588427
+  m_Height: 2.2646549
+  m_Direction: 2
+  m_Center: {x: 0.009373248, y: 0.72679216, z: 0.3400933}
 --- !u!1001 &1899092729
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -348854,6 +349270,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8068990023090490676, guid: 780ca6d0417f31b49a7bae2da25b92e9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1920544542}
+    - targetCorrespondingSourceObject: {fileID: 8068990023090490676, guid: 780ca6d0417f31b49a7bae2da25b92e9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1920544544}
   m_SourcePrefab: {fileID: 100100000, guid: 780ca6d0417f31b49a7bae2da25b92e9, type: 3}
 --- !u!4 &1920544540 stripped
 Transform:
@@ -348878,6 +349297,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Idle
+--- !u!136 &1920544544
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1920544541}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.0970525
+  m_Height: 0.55493194
+  m_Direction: 2
+  m_Center: {x: -0.01950635, y: 0.117052495, z: -0.10665125}
 --- !u!1001 &1920986719
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -350299,6 +350741,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3774555703015259829, guid: 28dee22f35c4ce3428a71750305f8037, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1930569166}
+    - targetCorrespondingSourceObject: {fileID: 3774555703015259829, guid: 28dee22f35c4ce3428a71750305f8037, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1930569168}
   m_SourcePrefab: {fileID: 100100000, guid: 28dee22f35c4ce3428a71750305f8037, type: 3}
 --- !u!4 &1930569164 stripped
 Transform:
@@ -350323,6 +350768,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Graze
+--- !u!136 &1930569168
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1930569165}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.6558846
+  m_Height: 2.264653
+  m_Direction: 2
+  m_Center: {x: 0.009373486, y: 0.72679216, z: 0.34009373}
 --- !u!1001 &1931281076
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -371495,6 +371963,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7910117016195336065, guid: 7db86ed4ccad5664e905d98dcbec6ae4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2052164667}
+    - targetCorrespondingSourceObject: {fileID: 7910117016195336065, guid: 7db86ed4ccad5664e905d98dcbec6ae4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2052164669}
   m_SourcePrefab: {fileID: 100100000, guid: 7db86ed4ccad5664e905d98dcbec6ae4, type: 3}
 --- !u!4 &2052164665 stripped
 Transform:
@@ -371519,6 +371990,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Look
+--- !u!136 &2052164669
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052164666}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.17210169
+  m_Height: 1.0241714
+  m_Direction: 2
+  m_Center: {x: -0.008849457, y: 0.20884466, z: -0.093292594}
 --- !u!1001 &2053229867
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -372491,6 +372985,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6715432611903723524, guid: 3b07fec5710cf60488d9dbe3a69bfe30, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2061786931}
+    - targetCorrespondingSourceObject: {fileID: 6715432611903723524, guid: 3b07fec5710cf60488d9dbe3a69bfe30, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2061786933}
   m_SourcePrefab: {fileID: 100100000, guid: 3b07fec5710cf60488d9dbe3a69bfe30, type: 3}
 --- !u!4 &2061786929 stripped
 Transform:
@@ -372515,6 +373012,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BundleSmith.PlayForestAnimatorState
   stateName: Look
+--- !u!136 &2061786933
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2061786930}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.11851649
+  m_Height: 0.4932236
+  m_Direction: 2
+  m_Center: {x: -0.0028679818, y: 0.13851649, z: 0.029930174}
 --- !u!1001 &2062480621
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -387312,3 +387832,4 @@ SceneRoots:
   - {fileID: 84539602}
   - {fileID: 538428343}
   - {fileID: 1533109472}
+  - {fileID: 459837523}
