@@ -1,0 +1,33 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <Style src="tokens.uss" />
+    <Style src="M2---Menu-idle--orbit-270---side-view.uss" />
+    <Template name="Menu-Option-v2" src="Menu-Option-v2.uxml" />
+    <ui:VisualElement class="m2-menu-idle-orbit-270-side-view" style="overflow: hidden; background-image: url(&quot;project://database/Assets/Figma/Elephant/images/img-02gsc2x18wgtg30ie77uf1ybmazl-1772886.png?fileID=2800000&amp;guid=a1e86faa3358847389b4065aa25a863b&amp;type=3#img-02gsc2x18wgtg30ie77uf1ybmazl-1772886&quot;); -unity-background-scale-mode: scale-and-crop;">
+        <ui:VisualElement style="width: 1920px; height: 1080px; position: absolute; left: 0px; top: 0px; background-image: url(&quot;project://database/Assets/Figma/Elephant/images/img-27d2855a5109ada449caf786643971fd-442.svg?fileID=7388822144124034973&amp;guid=2b8fa1a6e5f504122825678d9f8efcfd&amp;type=3#img-27d2855a5109ada449caf786643971fd-442&quot;); -unity-background-scale-mode: scale-to-fit;" />
+        <ui:VisualElement style="width: 1920px; height: 620px; position: absolute; left: 0px; top: 0px; background-image: url(&quot;project://database/Assets/Figma/Elephant/images/img-119f53a9993481568242293f14d175cb-386.svg?fileID=7388822144124034973&amp;guid=7d29938dfd9a44d92ae468495c3b0e0a&amp;type=3#img-119f53a9993481568242293f14d175cb-386&quot;); -unity-background-scale-mode: scale-to-fit;" />
+        <ui:VisualElement style="display: flex; align-items: center; overflow: hidden; flex-direction: row; position: absolute; left: 448px; top: 420px;">
+            <ui:Instance template="Menu-Option-v2" style="flex-shrink: 0;">
+                <AttributeOverrides element-name="text-0" text="RESUME" />
+            </ui:Instance>
+            <ui:VisualElement class="menu-option-v2-2" style="flex-shrink: 0;">
+                <ui:Label text="NEW GAME" class="unity-label" style="flex-shrink: 0; color: #FFF; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/LilitaOne-Regular.ttf?fileID=12800000&amp;guid=f2dc3b09c8a8a4654ac393766a1682f0&amp;type=3#LilitaOne-Regular&quot;); font-size: 50px; letter-spacing: 3px; -unity-text-align: middle-center; white-space: nowrap;" />
+                <ui:VisualElement style="display: flex; height: 6px; align-items: flex-start; flex-shrink: 0; align-self: stretch; border-radius: 3px; overflow: hidden; background-color: rgba(255, 255, 255, 0.20); flex-direction: row;">
+                    <ui:VisualElement style="width: 1px; height: 6px; flex-shrink: 0; border-radius: 3px; background-color: #D6F57A;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="menu-option-v2" style="flex-shrink: 0;">
+                <ui:Label text="EXIT" class="unity-label" style="flex-shrink: 0; color: #F2F7EA; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/LilitaOne-Regular.ttf?fileID=12800000&amp;guid=f2dc3b09c8a8a4654ac393766a1682f0&amp;type=3#LilitaOne-Regular&quot;); font-size: 50px; letter-spacing: 3px; -unity-text-align: middle-center; white-space: nowrap;" />
+                <ui:VisualElement style="display: flex; height: 6px; align-items: flex-start; flex-shrink: 0; align-self: stretch; border-radius: 3px; overflow: hidden; background-color: rgba(255, 255, 255, 0.00); flex-direction: row;">
+                    <ui:VisualElement style="width: 1px; height: 6px; flex-shrink: 0; border-radius: 3px; background-color: rgba(214, 245, 122, 0.00);" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label text="DIGIPHANT" class="unity-label" style="width: 1920px; color: #F4FCE3; text-shadow: 0px 8px 0px rgba(13, 51, 20, 0.90); -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Society-Regular.ttf?fileID=12800000&amp;guid=2bbe577f511054eb69263799dd5f744b&amp;type=3#Society-Regular&quot;); font-size: 180px; letter-spacing: 5.4px; -unity-text-align: middle-center; white-space: normal; position: absolute; left: 0px; top: 92px;" />
+        <ui:Label text="WAKE THE ELEPHANT" class="unity-label" style="width: 1920px; color: #D6F57A; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/LilitaOne-Regular.ttf?fileID=12800000&amp;guid=f2dc3b09c8a8a4654ac393766a1682f0&amp;type=3#LilitaOne-Regular&quot;); font-size: 36px; letter-spacing: 7.92px; -unity-text-align: middle-center; white-space: normal; position: absolute; left: 0px; top: 322px;" />
+        <ui:VisualElement style="display: flex; align-items: center; overflow: hidden; flex-direction: row; position: absolute; left: 599px; top: 972px;">
+            <ui:Label text="LEAN TO CHOOSE" class="unity-label" style="flex-shrink: 0; color: #E4F2CF; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/LilitaOne-Regular.ttf?fileID=12800000&amp;guid=f2dc3b09c8a8a4654ac393766a1682f0&amp;type=3#LilitaOne-Regular&quot;); font-size: 28px; letter-spacing: 3.36px; white-space: nowrap;" />
+            <ui:VisualElement style="width: 8px; height: 8px; flex-shrink: 0; border-radius: 8px; background-color: #D6F57A;" />
+            <ui:Label text="RAISE A HAND TO CONFIRM" class="unity-label" style="flex-shrink: 0; color: #E4F2CF; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/LilitaOne-Regular.ttf?fileID=12800000&amp;guid=f2dc3b09c8a8a4654ac393766a1682f0&amp;type=3#LilitaOne-Regular&quot;); font-size: 28px; letter-spacing: 3.36px; white-space: nowrap;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

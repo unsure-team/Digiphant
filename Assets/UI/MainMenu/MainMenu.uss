@@ -1,0 +1,57 @@
+/*
+ * Main menu fixes on top of the Figma import (Assets/Figma/Elephant).
+ * The connector never overwrites files outside its import folder, so these rules survive every push from Figma.
+ *
+ * Unity 6.6 has no USS `gap`, so the connector drops Figma auto layout spacing (needs 6000.7).
+ * The margins below put the Figma spacing back.
+ */
+
+/* The imported screen fills the whole panel, as it does when it is the UIDocument root. */
+.main-menu__screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.main-menu__screen > .m2-menu-idle-orbit-270-side-view {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: auto;
+}
+
+/* Hint row: 24px around the dot between "LEAN TO CHOOSE" and "RAISE A HAND TO CONFIRM". */
+.m2-menu-idle-orbit-270-side-view > VisualElement > VisualElement {
+    margin-left: 24px;
+    margin-right: 24px;
+}
+
+/* Options row: 40px between RESUME, NEW GAME and EXIT. RESUME (inside its template) gets none. */
+.m2-menu-idle-orbit-270-side-view .menu-option-v2,
+.m2-menu-idle-orbit-270-side-view .menu-option-v2-2 {
+    margin-left: 40px;
+    margin-right: 0;
+}
+
+.m2-menu-idle-orbit-270-side-view TemplateContainer > .menu-option-v2 {
+    margin-left: 0;
+}
+
+/* Inside each option: 6px between the label and the confirm track. */
+.menu-option-v2 > Label,
+.menu-option-v2-2 > Label {
+    margin-bottom: 6px;
+}
+
+/* Figma text boxes have no inner spacing; drop the side margin and padding the Unity theme gives every Label. */
+.m2-menu-idle-orbit-270-side-view Label {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+}

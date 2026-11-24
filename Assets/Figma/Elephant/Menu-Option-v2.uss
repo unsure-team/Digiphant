@@ -1,0 +1,53 @@
+.menu-option-v2 {
+    display: flex;
+    padding: 14px 34px 12px;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 20px;
+    border-width: 4px;
+    border-color: rgba(255, 255, 255, 0.00);
+    background-color: rgba(255, 255, 255, 0.00);
+    color: #F2F7EA;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/LilitaOne-Regular.ttf?fileID=12800000&guid=f2dc3b09c8a8a4654ac393766a1682f0&type=3#LilitaOne-Regular");
+    font-size: 50px;
+    letter-spacing: 3px;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+.menu-option-v2:checked {
+    border-color: #F7FBEE;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #FFF;
+}
+
+.menu-option-v2__e.menu-option-v2__e.menu-option-v2__e.menu-option-v2__e.menu-option-v2__e.menu-option-v2__e.menu-option-v2__e {
+    flex-shrink: 0;
+    color: #F2F7EA;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/LilitaOne-Regular.ttf?fileID=12800000&guid=f2dc3b09c8a8a4654ac393766a1682f0&type=3#LilitaOne-Regular");
+    font-size: 50px;
+    letter-spacing: 3px;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+.menu-option-v2__e-2.menu-option-v2__e-2.menu-option-v2__e-2.menu-option-v2__e-2.menu-option-v2__e-2.menu-option-v2__e-2.menu-option-v2__e-2 {
+    display: flex;
+    height: 6px;
+    align-items: flex-start;
+    flex-shrink: 0;
+    align-self: stretch;
+    border-radius: 3px;
+    overflow: hidden;
+    background-color: rgba(255, 255, 255, 0.00);
+    flex-direction: row;
+}
+
+.menu-option-v2__e-3.menu-option-v2__e-3.menu-option-v2__e-3.menu-option-v2__e-3.menu-option-v2__e-3.menu-option-v2__e-3.menu-option-v2__e-3 {
+    width: 1px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 3px;
+    background-color: rgba(214, 245, 122, 0.00);
+}
+

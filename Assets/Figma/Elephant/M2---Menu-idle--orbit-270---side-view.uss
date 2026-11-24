@@ -1,0 +1,56 @@
+.menu-option-v2 {
+    display: flex;
+    padding: 14px 34px 12px;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 20px;
+    border-width: 4px;
+    border-color: rgba(255, 255, 255, 0.00);
+    background-color: rgba(255, 255, 255, 0.00);
+    color: #F2F7EA;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/LilitaOne-Regular.ttf?fileID=12800000&guid=f2dc3b09c8a8a4654ac393766a1682f0&type=3#LilitaOne-Regular");
+    font-size: 50px;
+    letter-spacing: 3px;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+.menu-option-v2:checked {
+    border-color: #F7FBEE;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #FFF;
+}
+
+.menu-option-v2-2 {
+    display: flex;
+    padding: 14px 34px 12px;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 20px;
+    border-width: 4px;
+    border-color: #F7FBEE;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #FFF;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/LilitaOne-Regular.ttf?fileID=12800000&guid=f2dc3b09c8a8a4654ac393766a1682f0&type=3#LilitaOne-Regular");
+    font-size: 50px;
+    letter-spacing: 3px;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+.m2-menu-idle-orbit-270-side-view {
+    width: 1920px;
+    height: 1080px;
+    flex-shrink: 0;
+}
+
+.unity-ui-document__root > .m2-menu-idle-orbit-270-side-view {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    width: auto;
+    height: auto;
+}
+

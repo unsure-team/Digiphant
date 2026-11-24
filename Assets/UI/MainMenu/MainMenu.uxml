@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <Style src="MainMenu.uss" />
+    <ui:Template name="MenuScreen" src="../../Figma/Elephant/M2---Menu-idle--orbit-270---side-view.uxml" />
+    <ui:Instance template="MenuScreen" class="main-menu__screen" />
+</ui:UXML>
