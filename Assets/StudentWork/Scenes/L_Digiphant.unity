@@ -49658,6 +49658,112 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 3ef9d92dfa3bb42da8f0071e94ac1a21, type: 3}
   m_PrefabInstance: {fileID: 2020588780}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2025763392
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2025763396}
+  - component: {fileID: 2025763395}
+  - component: {fileID: 2025763394}
+  - component: {fileID: 2025763393}
+  m_Layer: 0
+  m_Name: Wake Menu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2025763393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2025763392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea5501bc007394a618352b716ec8a946, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ElephantWakeMenu
+  document: {fileID: 2025763395}
+  elephant: {fileID: 84539603}
+  followCamera: {fileID: 538428339}
+  gestures: {fileID: 1421761807}
+  menuYaw: 180
+  menuPitch: 9.5
+  menuDistance: 14.6
+  menuLookHeight: 2.3
+  menuSwayDegrees: 1.5
+  menuSwaySeconds: 14
+  startOption: 1
+  holdSeconds: 1.2
+  drainSeconds: 0.4
+  leftKeys: 3d0000000f000000i
+  rightKeys: 3e00000012000000i
+  confirmKeys: 01000000020000004d000000i
+  useGestures: 1
+  performer: 1
+  leanThreshold: 0.35
+  leanRearm: 0.15
+  handThreshold: 0.5
+  menuFadeSeconds: 0.6
+  cameraSwingSeconds: 3
+  swingRise: 18
+  swingSide: -1
+--- !u!114 &2025763394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2025763392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19d4b05c8418442cc93feb8d88741d37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FigmaTextSpacingFix
+--- !u!114 &2025763395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2025763392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 81edda291c65045c6b379f1028f8c5e8, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: d58444b9727f64e439d3a63102f60d54, type: 3}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &2025763396
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2025763392}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2030881921
 GameObject:
   m_ObjectHideFlags: 0
@@ -52162,3 +52268,4 @@ SceneRoots:
   - {fileID: 516574489}
   - {fileID: 772903968}
   - {fileID: 1421761808}
+  - {fileID: 2025763396}
