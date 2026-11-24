@@ -111,6 +111,8 @@ public sealed class ForestElephantCamera : MonoBehaviour
     public bool actionCamera = true;
 #if ENABLE_INPUT_SYSTEM
     public Key actionCameraKey = Key.V;
+    [Tooltip("Frees the cursor for on-screen panels (like Escape), or resumes mouse look.")]
+    public Key freeCursorKey = Key.Tab;
 #endif
     [Min(0.01f)] public float actionBlendTime = 0.9f;
     public ActionFraming eatFraming = new ActionFraming(130f, 6f, 8f, 1.4f);
@@ -406,7 +408,8 @@ public sealed class ForestElephantCamera : MonoBehaviour
 
     private void UpdateOrbit(bool held, Vector2 delta)
     {
-        if (!held) suppressUntilRelease = false;
+        // In free-look mode, only Escape or loss of focus suspends mouse look.
+        // Left click in ReadInput resumes it; no right-button hold is required.
         bool shouldLook = held && !suppressUntilRelease;
         if (shouldLook && !looking)
         {
@@ -422,6 +425,9 @@ public sealed class ForestElephantCamera : MonoBehaviour
         }
         else if (!shouldLook) ReleaseCursor();
         if (!looking) return;
+        // Only count actual mouse movement as manual camera input.
+        // This preserves idle auto-follow and action-camera framing.
+        if (delta.sqrMagnitude < 0.0001f) return;
         lastManualOrbit = clock;
         yawVelocity = 0f;
         returnBehind = false;
@@ -481,7 +487,7 @@ public sealed class ForestElephantCamera : MonoBehaviour
             followRate = followEngage = followEngageVelocity = 0f;
             return;
         }
-        if (!followHeading || looking || clock - lastManualOrbit <= manualOrbitHold)
+        if (!followHeading || clock - lastManualOrbit <= manualOrbitHold)
         {
             following = hasFollowGoal = false;
             followRate = followEngage = followEngageVelocity = 0f;
@@ -727,18 +733,24 @@ public sealed class ForestElephantCamera : MonoBehaviour
 #if ENABLE_INPUT_SYSTEM
         if (Mouse.current != null)
         {
-            held = Mouse.current.rightButton.isPressed;
+            held = true; // Free mouse-look: no right mouse button needed.
             delta = Mouse.current.delta.ReadValue();
             scroll = Mouse.current.scroll.ReadValue().y;
+            if (Mouse.current.leftButton.wasPressedThisFrame && ClickResumesLook(Mouse.current.position.ReadValue()))
+                suppressUntilRelease = false; // Click the 3D view to re-lock after Escape; panel clicks stay free.
         }
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null)
         {
             escape = keyboard.escapeKey.wasPressedThisFrame;
             if (actionCameraKey != Key.None) toggleAction = keyboard[actionCameraKey].wasPressedThisFrame;
+            if (freeCursorKey != Key.None && keyboard[freeCursorKey].wasPressedThisFrame)
+                suppressUntilRelease = !suppressUntilRelease;
         }
 #elif ENABLE_LEGACY_INPUT_MANAGER
-        held = Input.GetMouseButton(1);
+        held = true; // Free mouse-look: no right mouse button needed.
+        if (Input.GetMouseButtonDown(0) && ClickResumesLook(Input.mousePosition))
+            suppressUntilRelease = false; // Click the 3D view to re-lock after Escape; panel clicks stay free.
         delta = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * 10f;
         scroll = Input.mouseScrollDelta.y * 120f;
         escape = Input.GetKeyDown(KeyCode.Escape);
@@ -819,6 +831,14 @@ public sealed class ForestElephantCamera : MonoBehaviour
             exit = Mathf.Min(exit, Mathf.Max(t1, t2));
         }
         return exit > Mathf.Max(0f, enter) ? exit : 0f;
+    }
+
+    // A click only resumes mouse look inside this camera's viewport. Overlays that shrink the viewport,
+    // such as the DigiPhant control panel, keep their area clickable while the cursor is free.
+    private bool ClickResumesLook(Vector2 screenPosition)
+    {
+        if (!cam) cam = GetComponent<Camera>();
+        return !cam || cam.pixelRect.Contains(screenPosition);
     }
 
     private void ReleaseCursor()

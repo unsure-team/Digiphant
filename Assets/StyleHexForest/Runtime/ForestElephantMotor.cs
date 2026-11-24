@@ -248,8 +248,19 @@ public sealed class ForestElephantMotor : MonoBehaviour
             if (Pressed(keyboard, lieDownKey)) RequestAction(ElephantAction.LieDown);
             if (Pressed(keyboard, keyHintsKey)) showKeyHints = !showKeyHints;
         }
+        // Other input sources (camera body control) add to the keyboard, like a second gamepad.
+        input += ExternalMove;
+        run |= ExternalRun;
         Simulate(input, run, jump, reset, dt);
     }
+
+    /// <summary>
+    /// Movement from another input source, added to the keyboard every frame until changed:
+    /// x turns (right positive), y drives forward/backward, both -1..1. Set it before this Update runs.
+    /// </summary>
+    public Vector2 ExternalMove { get; set; }
+    /// <summary>Run while <see cref="ExternalMove"/> drives forward.</summary>
+    public bool ExternalRun { get; set; }
 
     private static bool Held(Keyboard keyboard, Key key) => key != Key.None && keyboard[key].isPressed;
     private static bool Pressed(Keyboard keyboard, Key key) => key != Key.None && keyboard[key].wasPressedThisFrame;

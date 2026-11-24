@@ -16,12 +16,19 @@ namespace DigiPhant
         public float[] values;
         public float[] confidence;
     }
+    /// <summary>Picture card the camera bridge's image model sees (optional; older bridges omit it).</summary>
+    [Serializable] public class PropPrediction
+    {
+        public string label;
+        public float confidence;
+    }
     [Serializable] public class PoseFrame
     {
         public int version;
         public int performerCount;
         public bool upperBodyOnly;
         public PerformerFrame[] people;
+        public PropPrediction prop;
     }
     [Serializable] public class BoneControl
     {
@@ -58,6 +65,18 @@ namespace DigiPhant
         public bool IsCalibrated { get; private set; }
         float calibrationDeadline = -1;
         public bool CalibrationPending => calibrationDeadline >= 0;
+        /// <summary>Latest picture-card label from the bridge's image model, or empty.</summary>
+        public string PropLabel { get; private set; } = "";
+        public float PropConfidence { get; private set; }
+        float propSeen = -1000;
+        /// <summary>The picture card seen within the tracking timeout, if any.</summary>
+        public bool TryGetProp(float now, out string label, out float confidence)
+        {
+            bool fresh = inputMode == InputMode.Camera && !string.IsNullOrEmpty(PropLabel) && now - propSeen <= trackingTimeout;
+            label = fresh ? PropLabel : "";
+            confidence = fresh ? PropConfidence : 0;
+            return fresh;
+        }
         readonly float[,] values = new float[4, 6];
         readonly float[,] confidence = new float[4, 6];
         readonly float[,] neutral = new float[4, 6];
@@ -152,6 +171,9 @@ namespace DigiPhant
             Array.Clear(confidence, 0, confidence.Length);
             Array.Clear(neutral, 0, neutral.Length);
             for (int i = 0; i < 4; i++) lastSeen[i] = -1000;
+            PropLabel = "";
+            PropConfidence = 0;
+            propSeen = -1000;
         }
         public bool AcceptPacket(string json, float now)
         {
@@ -159,6 +181,10 @@ namespace DigiPhant
             try { frame = JsonUtility.FromJson<PoseFrame>(json); }
             catch (ArgumentException) { return false; }
             if (frame == null || frame.version != 1 || frame.people == null || frame.people.Length > 4) return false;
+            // The picture card does not depend on group size or calibration, so record it before those checks.
+            if (frame.prop != null && !string.IsNullOrEmpty(frame.prop.label) && Finite(frame.prop.confidence))
+            { PropLabel = frame.prop.label.Trim(); PropConfidence = Mathf.Clamp01(frame.prop.confidence); propSeen = now; }
+            else { PropLabel = ""; PropConfidence = 0; }
             if (frame.performerCount != 0 && frame.performerCount != performerCount)
             {
                 Array.Clear(confidence, 0, confidence.Length);
@@ -358,6 +384,8 @@ namespace DigiPhant
             {
                 for (int i = 1; i <= performerCount; i++)
                     Label("Performer " + i + (IsTracked(i, Time.realtimeSinceStartup) ? " · visible" : " · waiting / lost"));
+                if (TryGetProp(Time.realtimeSinceStartup, out var card, out var cardConfidence))
+                    Label("Picture card: " + card + " " + Mathf.RoundToInt(cardConfidence * 100) + "%");
                 if (!IsCalibrated) Label("Set neutral pose to begin controlling the elephant.");
                 if (CalibrationPending)
                 {
