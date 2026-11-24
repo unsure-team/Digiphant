@@ -555,6 +555,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2808,6 +2812,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.4541008
@@ -11364,6 +11372,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -12701,6 +12713,7 @@ GameObject:
   - component: {fileID: 84539604}
   - component: {fileID: 84539603}
   - component: {fileID: 84539605}
+  - component: {fileID: 84539606}
   m_Layer: 0
   m_Name: Elephant Player
   m_TagString: Untagged
@@ -12846,6 +12859,29 @@ MonoBehaviour:
   onAte:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &84539606
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 84539601}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3903530d08d4e45e6a0e353bee1ea49f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ElephantStuckAssist
+  motor: {fileID: 84539603}
+  cameraInput: {fileID: 1277434845}
+  objectives: {fileID: 1749078205}
+  onlyWithCameraInput: 1
+  stuckSeconds: 1
+  stuckDistance: 0.4
+  clearDistance: 3.5
+  maxEscapeSeconds: 3
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1001 &84627762
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14094,6 +14130,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -16243,6 +16283,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.83558786
@@ -19484,6 +19528,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -20699,6 +20747,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -21752,6 +21804,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -23735,6 +23791,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.019356
@@ -25102,6 +25162,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.09286
@@ -26002,6 +26066,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -26020,6 +26088,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2439176
@@ -26605,6 +26677,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2331231
@@ -26881,6 +26957,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -27645,6 +27725,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1142423931}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -31855,6 +31939,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -32807,6 +32895,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2903612
@@ -33596,6 +33688,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2441947
@@ -38965,6 +39061,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.4159988
@@ -44042,6 +44142,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -45054,6 +45158,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -48543,6 +48651,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -49516,6 +49628,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -49664,6 +49780,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.8884465
@@ -50245,6 +50365,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -51380,6 +51504,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.4050341
@@ -52413,6 +52541,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -53096,6 +53228,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -53761,6 +53897,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.058535
@@ -54113,6 +54253,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -54541,6 +54685,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.498075
@@ -55753,6 +55901,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2872443
@@ -60381,6 +60533,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1142423931}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -61322,6 +61478,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -61402,6 +61562,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.3409
@@ -61538,6 +61702,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.138387
@@ -63260,6 +63428,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -66953,6 +67125,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -67514,6 +67690,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -68133,6 +68313,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -71335,6 +71519,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -71353,6 +71541,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.3096802
@@ -72726,6 +72918,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -74265,6 +74461,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.3055363
@@ -75113,6 +75313,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -76404,6 +76608,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.0021205
@@ -76696,6 +76904,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.0515708
@@ -77008,6 +77220,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.3669955
@@ -77558,6 +77774,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -79317,6 +79537,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.1112797
@@ -79485,6 +79709,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.75643206
@@ -80691,6 +80919,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -81204,6 +81436,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.41213
@@ -81892,6 +82128,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -82436,6 +82676,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -82584,6 +82828,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.410253
@@ -83520,6 +83768,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2675629
@@ -84606,6 +84858,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -85496,6 +85752,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.02604
@@ -85626,6 +85886,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -85644,6 +85908,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -87735,6 +88003,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.196333
@@ -90309,6 +90581,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -99121,6 +99397,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -99748,6 +100028,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -100048,6 +100332,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.7961425
@@ -100302,6 +100590,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.4203634
@@ -101268,6 +101560,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -102297,6 +102593,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.015648
@@ -102855,6 +103155,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -104951,6 +105255,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -105890,7 +106198,6 @@ Transform:
   - {fileID: 1453291862}
   - {fileID: 1588473553}
   - {fileID: 1188742293}
-  - {fileID: 741715314}
   - {fileID: 240176438}
   - {fileID: 2019296786}
   - {fileID: 659143051}
@@ -106797,6 +107104,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -107249,6 +107560,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2321287
@@ -110403,6 +110718,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -112764,6 +113083,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -113227,68 +113550,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 1468672168987142338, guid: 5d62ffc667de1ab489fb25be809c1158, type: 3}
   m_PrefabInstance: {fileID: 741210754}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &741715313
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 699912436}
-    m_Modifications:
-    - target: {fileID: 7330626955706386370, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
-      propertyPath: m_Name
-      value: P_Log_02_Summer
-      objectReference: {fileID: 0}
-    - target: {fileID: 7993975980445670776, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 73.84158
-      objectReference: {fileID: 0}
-    - target: {fileID: 7993975980445670776, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -252
-      objectReference: {fileID: 0}
-    - target: {fileID: 7993975980445670776, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -230.31775
-      objectReference: {fileID: 0}
-    - target: {fileID: 7993975980445670776, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.39456832
-      objectReference: {fileID: 0}
-    - target: {fileID: 7993975980445670776, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7993975980445670776, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.91886663
-      objectReference: {fileID: 0}
-    - target: {fileID: 7993975980445670776, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7993975980445670776, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7993975980445670776, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7993975980445670776, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
---- !u!4 &741715314 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7993975980445670776, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
-  m_PrefabInstance: {fileID: 741715313}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &742335202
 PrefabInstance:
@@ -114246,6 +114507,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -114753,6 +115018,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -116338,6 +116607,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -117233,6 +117506,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.9721145
@@ -119121,6 +119398,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -124505,6 +124786,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.0017551
@@ -126920,6 +127205,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1142423931}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -127638,6 +127927,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -130236,6 +130529,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -130635,6 +130932,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -132015,6 +132316,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -135421,6 +135726,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.4925532
@@ -135585,6 +135894,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.829799
@@ -135987,6 +136300,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -137499,6 +137816,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.1463269
@@ -139864,80 +140185,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 6570698250352059484, guid: a88e30c52305fa0499c78d9438785093, type: 3}
   m_PrefabInstance: {fileID: 938660679}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &938979276
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1730683810}
-    m_Modifications:
-    - target: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1.4768357
-      objectReference: {fileID: 0}
-    - target: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.476836
-      objectReference: {fileID: 0}
-    - target: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1.4768357
-      objectReference: {fileID: 0}
-    - target: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -25.55066
-      objectReference: {fileID: 0}
-    - target: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 7.8326416
-      objectReference: {fileID: 0}
-    - target: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.2829453
-      objectReference: {fileID: 0}
-    - target: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.95913607
-      objectReference: {fileID: 0}
-    - target: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 656825216535829528, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-      propertyPath: m_Name
-      value: P_BirchTree_05_Summer
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
---- !u!4 &938979277 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 168413989000398498, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
-  m_PrefabInstance: {fileID: 938979276}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &939612038
 GameObject:
@@ -146221,6 +146468,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.8770939
@@ -147396,6 +147647,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -147414,6 +147669,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.472419
@@ -150846,6 +151105,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.481025
@@ -152399,6 +152662,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2313536
@@ -152534,6 +152801,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -157635,6 +157906,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.0788218
@@ -161553,6 +161828,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -162372,6 +162651,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -162970,6 +163253,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -164165,6 +164452,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2962892
@@ -172158,6 +172449,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -172306,6 +172601,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.1149101
@@ -173600,6 +173899,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -173830,6 +174133,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -174032,6 +174339,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -175142,6 +175453,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.9043311
@@ -179969,6 +180284,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -181049,6 +181368,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.07429
@@ -181541,6 +181864,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -182792,6 +183119,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -184773,6 +185104,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -185892,6 +186227,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -187817,6 +188156,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.3306024
@@ -188642,6 +188985,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -190430,6 +190777,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -192260,6 +192611,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -193590,6 +193945,14 @@ MonoBehaviour:
   raiseThreshold: 0.5
   lowerThreshold: 0.3
   holdSeconds: 0.5
+  leftQuietSeconds: 0.75
+  rearmSeconds: 0.25
+  logActions: 1
+  eater: {fileID: 84539605}
+  foodRange: 3.5
+  drinkSpots:
+  - {fileID: 1051156898}
+  drinkRange: 11
 --- !u!1001 &1279173653
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -195239,6 +195602,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -196147,6 +196514,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -196407,6 +196778,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -197025,6 +197400,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -200480,6 +200859,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -202657,6 +203040,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -206675,6 +207062,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -207834,6 +208225,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -208653,6 +209048,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.121658
@@ -209050,6 +209449,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -210763,6 +211166,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -214444,6 +214851,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -216455,6 +216866,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -218029,6 +218444,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -219531,6 +219950,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -220819,6 +221242,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -221557,6 +221984,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.3211329
@@ -222857,6 +223288,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.079754
@@ -223680,6 +224115,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -223808,6 +224247,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -224646,6 +225089,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.4208945
@@ -229038,6 +229485,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2679831
@@ -231040,6 +231491,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -231641,6 +232096,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -231659,6 +232118,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.4886744
@@ -233701,6 +234164,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.0968434
@@ -234254,6 +234721,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.0586338
@@ -237137,6 +237608,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.3348482
@@ -237653,6 +238128,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -237819,6 +238298,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -241565,6 +242048,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -242269,6 +242756,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -245929,6 +246420,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -249629,6 +250124,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.3674893
@@ -250174,6 +250673,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.92288375
@@ -252290,6 +252793,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1142423931}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2094591
@@ -252514,6 +253021,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -252700,6 +253211,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -252868,6 +253383,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.80645984
@@ -253098,6 +253617,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2328776
@@ -253825,6 +254348,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.4307846
@@ -254207,6 +254734,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -255447,6 +255978,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -257004,7 +257539,6 @@ Transform:
   - {fileID: 1174503203}
   - {fileID: 1466509809}
   - {fileID: 2091733178}
-  - {fileID: 938979277}
   - {fileID: 978679195}
   - {fileID: 107327814}
   - {fileID: 1553133668}
@@ -257968,6 +258502,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -258654,6 +259192,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -259418,6 +259960,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -262957,6 +263503,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -265708,6 +266258,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.1505547
@@ -268941,6 +269495,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -269552,6 +270110,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.81745386
@@ -269720,6 +270282,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -270203,6 +270769,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.87469923
@@ -270333,6 +270903,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -270441,6 +271015,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -272368,6 +272946,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -272386,6 +272968,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.0930204
@@ -272554,6 +273140,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -276311,6 +276901,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.1482059
@@ -277360,6 +277954,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -279464,6 +280062,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -279706,6 +280308,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -284725,6 +285331,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -284873,6 +285483,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.85753334
@@ -287599,6 +288213,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -289781,6 +290399,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -290720,6 +291342,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2006818
@@ -291318,6 +291944,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.1164656
@@ -293818,6 +294448,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2286518
@@ -294277,6 +294911,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -294703,6 +295341,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.1958596
@@ -294989,6 +295631,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -295817,6 +296463,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -296857,6 +297507,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -298392,6 +299046,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.3685213
@@ -300907,6 +301565,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.8275085
@@ -300981,6 +301643,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.9625307
@@ -302580,6 +303246,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -303868,6 +304538,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -304194,6 +304868,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -304602,6 +305280,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 921072459779749547, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8273680574259275062, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.80802304
@@ -311097,6 +311779,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -311609,6 +312295,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1142423931}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -313660,6 +314350,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -314140,6 +314834,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -315316,6 +316014,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -315390,6 +316092,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1730683810}
     m_Modifications:
+    - target: {fileID: 4178712070221393934, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
       propertyPath: m_Name
       value: P_BirchBush_03_Summer
@@ -315580,6 +316286,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411936282132459012, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935409918820047495, guid: d0f4d782ec780254ea4bf3680a3d01be, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
