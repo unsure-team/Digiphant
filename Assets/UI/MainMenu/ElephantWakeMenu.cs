@@ -26,6 +26,9 @@ public sealed class ElephantWakeMenu : MonoBehaviour
     public ForestElephantCamera followCamera;
     [Tooltip("Optional. Lean to choose and raise a hand to confirm.")]
     public DigiPhantController gestures;
+    [Tooltip("Optional. When set, leaning to choose reads its steering mapping, so the menu turns the same way as the " +
+             "elephant (the camera image is unmirrored, so leaning right reads as negative unless the mapping flips it).")]
+    public ElephantCameraLocomotion steering;
 
     [Header("Menu camera (around the sleeping elephant)")]
     [Tooltip("Degrees from the elephant's heading. 180 is in front of it, looking back at it.")]
@@ -120,6 +123,7 @@ public sealed class ElephantWakeMenu : MonoBehaviour
         elephant = FindAnyObjectByType<ForestElephantMotor>();
         followCamera = FindAnyObjectByType<ForestElephantCamera>();
         gestures = FindAnyObjectByType<DigiPhantController>();
+        steering = FindAnyObjectByType<ElephantCameraLocomotion>();
     }
 
     private void OnEnable()
@@ -230,7 +234,7 @@ public sealed class ElephantWakeMenu : MonoBehaviour
         if (useGestures && gestures && gestures.inputMode == InputMode.Camera && gestures.IsCalibrated)
         {
             float now = Time.realtimeSinceStartup;
-            if (gestures.TryReadMovement(performer, Movement.Lean, now, out float lean))
+            if (ReadLean(now, out float lean))
             {
                 if (leanArmed && Mathf.Abs(lean) >= leanThreshold)
                 {
@@ -266,6 +270,15 @@ public sealed class ElephantWakeMenu : MonoBehaviour
         float phase = 0.5f - 0.5f * Mathf.Cos(breathTime * Mathf.PI * 2f / subtitleBreathSeconds);
         float scale = 1f + subtitleBreathScale * phase;
         subtitle.style.scale = new Scale(new Vector2(scale, scale));
+    }
+
+    // Lean to the performer's right is positive. Uses the elephant's steering mapping when there is one, so flipping
+    // its direction (or changing its body source) changes the menu too.
+    private bool ReadLean(float now, out float lean)
+    {
+        if (steering && steering.steering != null && steering.steering.sources != null && steering.steering.sources.Length > 0)
+            return steering.steering.TryRead(gestures, now, out lean);
+        return gestures.TryReadMovement(performer, Movement.Lean, now, out lean);
     }
 
     /// <summary>Acts on an option at once, as if its bar had filled.</summary>
