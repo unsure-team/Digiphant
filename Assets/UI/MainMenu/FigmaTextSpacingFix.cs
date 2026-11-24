@@ -9,6 +9,7 @@ using UnityEngine.UIElements;
 /// Remove it after upgrading to a Unity version where letter-spacing is in pixels.
 /// </summary>
 [RequireComponent(typeof(UIDocument))]
+[ExecuteAlways] // Outside Play Mode it only restyles the Game view's UI, so the menu previews with the right spacing.
 public sealed class FigmaTextSpacingFix : MonoBehaviour
 {
     private const string FixedClass = "figma-spacing-fixed";
@@ -17,6 +18,14 @@ public sealed class FigmaTextSpacingFix : MonoBehaviour
 
     private void OnEnable()
     {
+#if UNITY_EDITOR
+        if (!Application.isPlaying)
+        {
+            UnityEditor.EditorApplication.update -= EditModeApply;
+            UnityEditor.EditorApplication.update += EditModeApply;
+            return;
+        }
+#endif
         root = GetComponent<UIDocument>().rootVisualElement;
         if (root == null) return;
         // Resolved styles (including letter-spacing inherited from a parent) are ready once layout has run.
@@ -25,7 +34,19 @@ public sealed class FigmaTextSpacingFix : MonoBehaviour
 
     private void OnDisable()
     {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.update -= EditModeApply;
+#endif
         root?.UnregisterCallback<GeometryChangedEvent>(OnFirstLayout);
+    }
+
+    // UIDocument rebuilds its tree whenever the UXML or USS changes outside Play Mode; Apply skips text already fixed.
+    private void EditModeApply()
+    {
+        if (Application.isPlaying || !this) return;
+        VisualElement current = GetComponent<UIDocument>()?.rootVisualElement;
+        if (current?.panel == null || float.IsNaN(current.layout.width) || current.layout.width <= 0f) return;
+        Apply(current);
     }
 
     private void OnFirstLayout(GeometryChangedEvent evt)

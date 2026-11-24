@@ -13,6 +13,7 @@ using UnityEngine.UIElements;
 /// Confirm: hold Space or Enter, hold the mouse button on an option, or raise either hand.
 /// </summary>
 [DefaultExecutionOrder(200)] // After ForestElephantCamera (100), so the wake swing can steer where the camera ends up.
+[ExecuteAlways] // Outside Play Mode only the menu's look is set up (live scene, shades, layout); nothing in the scene changes.
 public sealed class ElephantWakeMenu : MonoBehaviour
 {
     public enum Option { Resume, NewGame, Exit }
@@ -114,12 +115,44 @@ public sealed class ElephantWakeMenu : MonoBehaviour
 
     private void OnEnable()
     {
+#if UNITY_EDITOR
+        if (!Application.isPlaying)
+        {
+            UnityEditor.EditorApplication.update -= EditModePreview;
+            UnityEditor.EditorApplication.update += EditModePreview;
+            return;
+        }
+#endif
         // UIDocument rebuilds its tree when re-enabled; the first bind happens in Start, once it surely exists.
         if (started && document) BindMenu(document.rootVisualElement);
     }
 
+    private void OnDisable()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.update -= EditModePreview;
+#endif
+    }
+
+    // Outside Play Mode the Game view shows the menu as it looks in game: no screenshot background, full-screen shades,
+    // centred on the camera view. UIDocument rebuilds its tree whenever the UXML or USS changes, so check every tick.
+    private void EditModePreview()
+    {
+        if (Application.isPlaying || !this || !document) return;
+        VisualElement root = document.rootVisualElement;
+        if (root == null) return;
+        if (root != menuRoot || root.Q(className: "main-menu__vignette") == null) BindMenu(root);
+        if (!viewCamera)
+        {
+            if (followCamera) viewCamera = followCamera.GetComponent<Camera>();
+            else if (Camera.main) viewCamera = Camera.main;
+        }
+        FitToCameraView();
+    }
+
     private void Start()
     {
+        if (!Application.isPlaying) return;
         // ForestElephantMotor.Start has respawned the elephant by now (Start runs in execution order),
         // so putting it to sleep here sticks.
         if (document) BindMenu(document.rootVisualElement);
@@ -389,7 +422,7 @@ public sealed class ElephantWakeMenu : MonoBehaviour
     private static Texture2D MakeVignette()
     {
         const int size = 256;
-        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Menu Vignette" };
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Menu Vignette", hideFlags = HideFlags.HideAndDontSave };
         var pixels = new Color32[size * size];
         for (int y = 0; y < size; y++)
         for (int x = 0; x < size; x++)
@@ -408,7 +441,7 @@ public sealed class ElephantWakeMenu : MonoBehaviour
     private static Texture2D MakeTopShade()
     {
         const int height = 128;
-        var texture = new Texture2D(1, height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Menu Top Shade" };
+        var texture = new Texture2D(1, height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Menu Top Shade", hideFlags = HideFlags.HideAndDontSave };
         var pixels = new Color32[height];
         for (int y = 0; y < height; y++)
         {
@@ -423,8 +456,15 @@ public sealed class ElephantWakeMenu : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (vignetteTexture) Destroy(vignetteTexture);
-        if (topShadeTexture) Destroy(topShadeTexture);
+        DestroyTexture(vignetteTexture);
+        DestroyTexture(topShadeTexture);
+    }
+
+    private static void DestroyTexture(Texture2D texture)
+    {
+        if (!texture) return;
+        if (Application.isPlaying) Destroy(texture);
+        else DestroyImmediate(texture);
     }
 
     // The game view is the camera's viewport, which DigiPhant shrinks to the right of its control panel. Keep the menu
