@@ -193476,30 +193476,35 @@ MonoBehaviour:
     localAxis: {x: 0.00029824962, y: -0.00012127289, z: 0.99999994}
     degrees: -25
     weightWhileMoving: 0
+    weightDuringAction: 1
   - control: Front right leg
     bones:
     - {fileID: 1489397965}
     localAxis: {x: -0.00039205662, y: -0.0009601266, z: 0.99999946}
     degrees: -25
     weightWhileMoving: 0
+    weightDuringAction: 1
   - control: Rear left leg
     bones:
     - {fileID: 1613027384}
     localAxis: {x: -0.00029802968, y: -0.000045836896, z: 0.99999994}
     degrees: -25
     weightWhileMoving: 0
+    weightDuringAction: 1
   - control: Rear right leg
     bones:
     - {fileID: 968005565}
     localAxis: {x: 0.00000009381667, y: -0.0000008931267, z: 1}
     degrees: -25
     weightWhileMoving: 0
+    weightDuringAction: 1
   - control: Head turn
     bones:
     - {fileID: 321999199}
     localAxis: {x: -0.09611672, y: 0.99537003, z: -0.000000013560558}
     degrees: 25
     weightWhileMoving: 1
+    weightDuringAction: 1
   - control: Trunk curl
     bones:
     - {fileID: 1485144975}
@@ -193512,24 +193517,28 @@ MonoBehaviour:
     localAxis: {x: 0.000029326191, y: -0.00000027667923, z: 1}
     degrees: 12
     weightWhileMoving: 1
+    weightDuringAction: 0
   - control: Left ear
     bones:
     - {fileID: 325881982}
     localAxis: {x: -0.104688, y: -0.994387, z: -0.015331861}
     degrees: 25
     weightWhileMoving: 1
+    weightDuringAction: 1
   - control: Right ear
     bones:
     - {fileID: 1465655244}
     localAxis: {x: 0.104653455, y: 0.99439126, z: 0.015289649}
     degrees: -25
     weightWhileMoving: 1
+    weightDuringAction: 1
   - control: Tail sway
     bones:
     - {fileID: 211500460}
     localAxis: {x: 0.94737774, y: -0.3201176, z: -0.00000037131582}
     degrees: 30
     weightWhileMoving: 1
+    weightDuringAction: 1
   hideMotorKeyHints: 1
 --- !u!114 &1277434849
 MonoBehaviour:
