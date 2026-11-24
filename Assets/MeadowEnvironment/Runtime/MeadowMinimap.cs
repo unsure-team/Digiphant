@@ -30,10 +30,18 @@ public sealed class MeadowMinimap : MonoBehaviour
     [Min(0f)] public float margin = 24f;
     public Key toggleKey = Key.N;
 
-    VisualElement frame, playerMarker;
+    [Header("Objective")]
+    [Tooltip("Current target (set by MeadowObjectives). Stays on the map's edge when it lies outside the picture.")]
+    public Transform objective;
+    public Color objectiveColor = new Color32(0xFF, 0xD2, 0x6A, 0xFF);
+    [Tooltip("Optional. The minimap hides until the menu has woken the elephant.")]
+    public ElephantWakeMenu menu;
+
+    VisualElement frame, playerMarker, objectiveMarker;
     readonly List<(Transform target, VisualElement dot)> animalDots = new List<(Transform, VisualElement)>();
     Texture2D arrowTexture;
     Vector2 mapPixels;
+    bool hiddenByKey;
 
     void OnEnable()
     {
@@ -65,6 +73,15 @@ public sealed class MeadowMinimap : MonoBehaviour
                 animalDots.Add((animator.transform, dot));
             }
 
+        objectiveMarker = new VisualElement { name = "objective", pickingMode = PickingMode.Ignore };
+        objectiveMarker.style.position = Position.Absolute;
+        objectiveMarker.style.width = objectiveMarker.style.height = 13f;
+        objectiveMarker.style.backgroundColor = objectiveColor;
+        objectiveMarker.style.rotate = new Rotate(new Angle(45f, AngleUnit.Degree));
+        SetBorder(objectiveMarker, 2f, new Color(0.1f, 0.12f, 0.05f, 0.9f));
+        objectiveMarker.style.display = DisplayStyle.None;
+        frame.Add(objectiveMarker);
+
         if (!arrowTexture) arrowTexture = MakeArrow(64);
         playerMarker = new VisualElement { name = "player", pickingMode = PickingMode.Ignore };
         playerMarker.style.position = Position.Absolute;
@@ -94,8 +111,21 @@ public sealed class MeadowMinimap : MonoBehaviour
     {
         if (frame == null) return;
         var keyboard = Application.isFocused ? Keyboard.current : null;
-        if (keyboard != null && toggleKey != Key.None && keyboard[toggleKey].wasPressedThisFrame)
-            frame.style.display = frame.resolvedStyle.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None;
+        if (keyboard != null && toggleKey != Key.None && keyboard[toggleKey].wasPressedThisFrame) hiddenByKey = !hiddenByKey;
+        bool playing = !menu || menu.CurrentState == ElephantWakeMenu.State.Playing;
+        frame.style.display = playing && !hiddenByKey ? DisplayStyle.Flex : DisplayStyle.None;
+
+        if (objective)
+        {
+            Vector2 p = MapPoint(objective.position);
+            const float inset = 10f;
+            p.x = Mathf.Clamp(p.x, inset, mapPixels.x - inset);
+            p.y = Mathf.Clamp(p.y, inset, mapPixels.y - inset);
+            objectiveMarker.style.left = p.x - 6.5f;
+            objectiveMarker.style.top = p.y - 6.5f;
+            objectiveMarker.style.display = DisplayStyle.Flex;
+        }
+        else objectiveMarker.style.display = DisplayStyle.None;
 
         if (player)
         {

@@ -4,6 +4,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 {
 	Properties
 	{
+		[Header(Elephant Camera)] _FadeOccluder( "Fade When Blocking Elephant (0/1)", Float ) = 1
+		[HideInInspector] _ObjectFade( "Object Fade (set by the elephant camera)", Range( 0, 1 ) ) = 1
 		[HideInInspector] _EmissionColor("Emission Color", Color) = (1,1,1,1)
 		[HideInInspector] _Cutoff("Alpha Cutoff", Range(0, 1)) = 0.5
 		[HDR][Header(Base)] _BaseAlbedoColor( "Base Albedo Color", Color ) = ( 0.5019608, 0.5019608, 0.5019608, 0.5019608 )
@@ -376,6 +378,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			half4 _BaseAlbedoColor;
 			half4 _TopLayerAlbedoColor;
 			half3 _BaseEmissiveColor;
@@ -715,6 +719,13 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 				#if defined(LOD_FADE_CROSSFADE)
 					LODFadeCrossFade( input.positionCS );
 				#endif
+				// Elephant camera see-through (ForestElephantCamera lowers _ObjectFade on objects blocking the view).
+				if ( _FadeOccluder > 0.5 && _ObjectFade < 0.999 )
+				{
+					const float elephantBayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+					uint2 fadePixel = (uint2)input.positionCS.xy % 4;
+					clip( _ObjectFade - ( elephantBayer[fadePixel.y * 4 + fadePixel.x] + 0.5 ) / 16.0 );
+				}
 
 				#if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
 					float4 shadowCoord = TransformWorldToShadowCoord( input.positionWS );
@@ -1224,6 +1235,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			half4 _BaseAlbedoColor;
 			half4 _TopLayerAlbedoColor;
 			half3 _BaseEmissiveColor;
@@ -1630,6 +1643,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			half4 _BaseAlbedoColor;
 			half4 _TopLayerAlbedoColor;
 			half3 _BaseEmissiveColor;
@@ -1916,6 +1931,13 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 				#if defined(LOD_FADE_CROSSFADE)
 					LODFadeCrossFade( input.positionCS );
 				#endif
+				// Elephant camera see-through (ForestElephantCamera lowers _ObjectFade on objects blocking the view).
+				if ( _FadeOccluder > 0.5 && _ObjectFade < 0.999 )
+				{
+					const float elephantBayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+					uint2 fadePixel = (uint2)input.positionCS.xy % 4;
+					clip( _ObjectFade - ( elephantBayer[fadePixel.y * 4 + fadePixel.x] + 0.5 ) / 16.0 );
+				}
 
 				#if defined( ASE_DEPTH_WRITE_ON )
 					outputDepth = input.positionCS.z;
@@ -2024,6 +2046,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			half4 _BaseAlbedoColor;
 			half4 _TopLayerAlbedoColor;
 			half3 _BaseEmissiveColor;
@@ -2543,6 +2567,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			half4 _BaseAlbedoColor;
 			half4 _TopLayerAlbedoColor;
 			half3 _BaseEmissiveColor;
@@ -3051,6 +3077,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			half4 _BaseAlbedoColor;
 			half4 _TopLayerAlbedoColor;
 			half3 _BaseEmissiveColor;
@@ -3444,6 +3472,13 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 				#if defined(LOD_FADE_CROSSFADE)
 					LODFadeCrossFade( input.positionCS );
 				#endif
+				// Elephant camera see-through (ForestElephantCamera lowers _ObjectFade on objects blocking the view).
+				if ( _FadeOccluder > 0.5 && _ObjectFade < 0.999 )
+				{
+					const float elephantBayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+					uint2 fadePixel = (uint2)input.positionCS.xy % 4;
+					clip( _ObjectFade - ( elephantBayer[fadePixel.y * 4 + fadePixel.x] + 0.5 ) / 16.0 );
+				}
 
 				#if defined( ASE_DEPTH_WRITE_ON )
 					outputDepth = input.positionCS.z;
@@ -3641,6 +3676,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			half4 _BaseAlbedoColor;
 			half4 _TopLayerAlbedoColor;
 			half3 _BaseEmissiveColor;
@@ -3973,6 +4010,13 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 				#if defined(LOD_FADE_CROSSFADE)
 					LODFadeCrossFade( input.positionCS );
 				#endif
+				// Elephant camera see-through (ForestElephantCamera lowers _ObjectFade on objects blocking the view).
+				if ( _FadeOccluder > 0.5 && _ObjectFade < 0.999 )
+				{
+					const float elephantBayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+					uint2 fadePixel = (uint2)input.positionCS.xy % 4;
+					clip( _ObjectFade - ( elephantBayer[fadePixel.y * 4 + fadePixel.x] + 0.5 ) / 16.0 );
+				}
 
 				#if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
 					float4 shadowCoord = TransformWorldToShadowCoord( input.positionWS );
@@ -4354,6 +4398,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			half4 _BaseAlbedoColor;
 			half4 _TopLayerAlbedoColor;
 			half3 _BaseEmissiveColor;
@@ -4732,6 +4778,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Bark"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			half4 _BaseAlbedoColor;
 			half4 _TopLayerAlbedoColor;
 			half3 _BaseEmissiveColor;
