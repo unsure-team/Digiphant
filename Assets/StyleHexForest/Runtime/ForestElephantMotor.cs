@@ -231,7 +231,7 @@ public sealed class ForestElephantMotor : MonoBehaviour
     private void Update()
     {
         float dt = Mathf.Min(Time.deltaTime, 0.1f);
-        Keyboard keyboard = Application.isFocused ? Keyboard.current : null;
+        Keyboard keyboard = Application.isFocused && !InputLocked ? Keyboard.current : null;
         Vector2 input = Vector2.zero;
         bool run = false, jump = false, reset = false;
         if (keyboard != null)
@@ -249,9 +249,44 @@ public sealed class ForestElephantMotor : MonoBehaviour
             if (Pressed(keyboard, keyHintsKey)) showKeyHints = !showKeyHints;
         }
         // Other input sources (camera body control) add to the keyboard, like a second gamepad.
-        input += ExternalMove;
-        run |= ExternalRun;
+        if (!InputLocked)
+        {
+            input += ExternalMove;
+            run |= ExternalRun;
+        }
         Simulate(input, run, jump, reset, dt);
+    }
+
+    /// <summary>
+    /// While true the elephant ignores the keyboard, <see cref="ExternalMove"/> and <see cref="RequestAction"/>,
+    /// and hides its key hints, for example while a title menu is up. Gravity and animation keep running.
+    /// </summary>
+    public bool InputLocked { get; set; }
+
+    /// <summary>True while the elephant lies down, sleeps or gets up.</summary>
+    public bool IsLyingDown => action == ElephantAction.LieDown || action == ElephantAction.Sleeping || action == ElephantAction.GettingUp;
+
+    /// <summary>
+    /// Puts the elephant straight into its sleeping loop with no lie-down clip and no fade, for a game that opens on a
+    /// sleeping elephant. Call it after Start, because Start respawns the elephant and clears its action.
+    /// </summary>
+    public void StartAsleep()
+    {
+        pendingAction = ElephantAction.None;
+        StartAction(ElephantAction.Sleeping);
+        if (action != ElephantAction.Sleeping) return;
+        for (int i = 0; i < ActionSlotCount; i++) actionWeights[i] = i == SleepSlot ? 1f : 0f;
+        actionWeight = fullBodyWeight = 1f;
+        upperBodyWeight = 0f;
+    }
+
+    /// <summary>Gets a lying or sleeping elephant up with the get-up clip. Returns false if it is not lying down.</summary>
+    public bool WakeUp()
+    {
+        if (action != ElephantAction.LieDown && action != ElephantAction.Sleeping) return false;
+        pendingAction = ElephantAction.None;
+        StartAction(ElephantAction.GettingUp);
+        return action == ElephantAction.GettingUp;
     }
 
     /// <summary>
@@ -273,6 +308,7 @@ public sealed class ForestElephantMotor : MonoBehaviour
     /// </summary>
     public void RequestAction(ElephantAction requested)
     {
+        if (InputLocked) return;
         if (requested == ElephantAction.None || requested == ElephantAction.Sleeping || requested == ElephantAction.GettingUp) return;
         if (action == ElephantAction.LieDown || action == ElephantAction.Sleeping)
         {
@@ -788,7 +824,7 @@ public sealed class ForestElephantMotor : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!showKeyHints) return;
+        if (!showKeyHints || InputLocked) return;
         if (!hintCameraSearched)
         {
             hintCameraSearched = true;

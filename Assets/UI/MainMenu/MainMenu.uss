@@ -6,7 +6,9 @@
  * The margins below put the Figma spacing back.
  */
 
-/* The imported screen fills the whole panel, as it does when it is the UIDocument root. */
+/* The menu covers the whole screen; the 1920x1080 Figma frame sits in its middle. The panel scales with the screen
+   (MainMenuPanelSettings: 1920x1080, Expand), so the frame always fits. ElephantWakeMenu stretches the shade layers
+   over the whole screen. */
 .main-menu__screen {
     position: absolute;
     left: 0;
@@ -17,12 +19,9 @@
 
 .main-menu__screen > .m2-menu-idle-orbit-270-side-view {
     position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: auto;
-    height: auto;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
 }
 
 /* Hint row: 24px around the dot between "LEAN TO CHOOSE" and "RAISE A HAND TO CONFIRM". */
