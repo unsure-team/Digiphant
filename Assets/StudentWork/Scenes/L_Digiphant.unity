@@ -34271,7 +34271,7 @@ MonoBehaviour:
     sources:
     - performer: 1
       movement: 4
-      weight: 1
+      weight: -1
     sensitivity: 1
     deadZone: 0.12
   runThreshold: 0.65
@@ -49693,12 +49693,15 @@ MonoBehaviour:
   elephant: {fileID: 84539603}
   followCamera: {fileID: 538428339}
   gestures: {fileID: 1421761807}
+  steering: {fileID: 1421761810}
   menuYaw: 180
   menuPitch: 9.5
   menuDistance: 14.6
   menuLookHeight: 2.3
   menuSwayDegrees: 1.5
   menuSwaySeconds: 14
+  subtitleBreathScale: 0.06
+  subtitleBreathSeconds: 3
   startOption: 1
   holdSeconds: 1.2
   drainSeconds: 0.4

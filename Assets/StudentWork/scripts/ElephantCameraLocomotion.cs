@@ -1,5 +1,6 @@
 using DigiPhant;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// Walks and turns the <see cref="ForestElephantMotor"/> elephant from DigiPhant camera gestures, with the same
@@ -31,6 +32,9 @@ public sealed class ElephantCameraLocomotion : MonoBehaviour
     [Tooltip("Higher follows the body faster; lower is steadier.")]
     [Range(0f, 20f)] public float inputSmoothing = 6f;
     public bool pauseWhileCardShown = true;
+    [Tooltip("Press in Play Mode to flip which way leaning turns, for a camera whose image comes mirrored. " +
+             "The title menu's lean follows. Not saved: set the steering source weight's sign to keep it.")]
+    public Key flipSteeringKey = Key.M;
 
     /// <summary>Smoothed forward (-1..1) and turn (-1..1) input this frame.</summary>
     public float Forward { get; private set; }
@@ -46,7 +50,49 @@ public sealed class ElephantCameraLocomotion : MonoBehaviour
         pictureCards = GetComponent<ElephantPropActions>();
     }
 
-    void Update() => Step(Time.realtimeSinceStartup, Mathf.Min(Time.deltaTime, 0.1f));
+    float flipNoticeUntil = float.NegativeInfinity;
+    GUIStyle noticeStyle;
+
+    /// <summary>True when leaning to the performer's right turns the elephant right, with an unmirrored camera image.</summary>
+    public bool LeanRightTurnsRight
+    {
+        get
+        {
+            float sum = 0f;
+            if (steering?.sources != null)
+                foreach (var source in steering.sources)
+                    if (source != null && source.movement == Movement.Lean) sum += source.weight;
+            // The bridge measures lean in the unmirrored image, where leaning right reads as negative.
+            return sum < 0f;
+        }
+    }
+
+    void Update()
+    {
+        Keyboard keyboard = Application.isFocused ? Keyboard.current : null;
+        if (keyboard != null && flipSteeringKey != Key.None && keyboard[flipSteeringKey].wasPressedThisFrame) FlipSteering();
+        Step(Time.realtimeSinceStartup, Mathf.Min(Time.deltaTime, 0.1f));
+    }
+
+    /// <summary>Reverses which way leaning turns (every steering source's sign) and shows a short notice.</summary>
+    public void FlipSteering()
+    {
+        if (steering?.sources != null)
+            foreach (var source in steering.sources)
+                if (source != null) source.weight = -source.weight;
+        flipNoticeUntil = Time.realtimeSinceStartup + 3f;
+    }
+
+    void OnGUI()
+    {
+        if (Time.realtimeSinceStartup > flipNoticeUntil) return;
+        noticeStyle ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter };
+        noticeStyle.fontSize = Mathf.Max(14, Mathf.RoundToInt(Screen.height / 32f));
+        string text = "Steering flipped: lean right turns " + (LeanRightTurnsRight ? "RIGHT" : "LEFT") + "  (" + flipSteeringKey + " to flip again)";
+        Vector2 size = noticeStyle.CalcSize(new GUIContent(text)) + new Vector2(noticeStyle.fontSize, noticeStyle.fontSize * 0.5f);
+        // Low on the screen, clear of the title menu (drawn on top of IMGUI) and the DigiPhant panel's top corner.
+        GUI.Box(new Rect((Screen.width - size.x) * 0.5f, Screen.height * 0.7f, size.x, size.y), text, noticeStyle);
+    }
 
     void OnDisable() => Release();
 
