@@ -38,6 +38,12 @@ public sealed class ElephantWakeMenu : MonoBehaviour
     [Range(0f, 10f)] public float menuSwayDegrees = 1.5f;
     [Min(1f)] public float menuSwaySeconds = 14f;
 
+    [Header("\"WAKE THE ELEPHANT\" breathing")]
+    [Tooltip("How much the subtitle grows at the top of each breath. 0 turns the breathing off.")]
+    [Range(0f, 0.3f)] public float subtitleBreathScale = 0.06f;
+    [Tooltip("Seconds for one breath in and out.")]
+    [Min(0.2f)] public float subtitleBreathSeconds = 3f;
+
     [Header("Choosing")]
     public Option startOption = Option.NewGame;
     [Tooltip("Seconds of holding to confirm an option.")]
@@ -82,6 +88,7 @@ public sealed class ElephantWakeMenu : MonoBehaviour
     static readonly Color IdleText = new Color32(0xF2, 0xF7, 0xEA, 0xFF);
     static readonly Color BarColor = new Color32(0xD6, 0xF5, 0x7A, 0xFF);
     static readonly string[] OptionTexts = { "RESUME", "NEW GAME", "EXIT" };
+    const string SubtitleText = "WAKE THE ELEPHANT";
 
     private sealed class OptionView
     {
@@ -93,6 +100,8 @@ public sealed class ElephantWakeMenu : MonoBehaviour
     private VisualElement menuRoot;
     private VisualElement menuScreen; // full-screen container of the Figma frame and its shades
     private VisualElement menuFrame;  // the 1920x1080 Figma frame
+    private Label subtitle;
+    private float breathTime;
     private Camera viewCamera;
     private Rect fittedRect = new Rect(-1f, -1f, -1f, -1f);
     private Vector2 fittedPanel;
@@ -194,7 +203,7 @@ public sealed class ElephantWakeMenu : MonoBehaviour
         stateTime += dt;
         switch (CurrentState)
         {
-            case State.Menu: UpdateMenu(dt); break;
+            case State.Menu: UpdateMenu(dt); Breathe(dt); break;
             case State.Waking: UpdateWaking(); break;
         }
     }
@@ -246,6 +255,17 @@ public sealed class ElephantWakeMenu : MonoBehaviour
             : Mathf.MoveTowards(Progress, 0f, dt / drainSeconds);
         ShowProgress();
         if (Progress >= 1f) Confirm(Selected);
+    }
+
+    // "WAKE THE ELEPHANT" slowly grows and shrinks like a sleeping breath, about its centre.
+    private void Breathe(float dt)
+    {
+        if (subtitle == null) return;
+        breathTime += dt;
+        // 0..1..0 over one breath, eased at both ends so it lingers at the smallest and largest size.
+        float phase = 0.5f - 0.5f * Mathf.Cos(breathTime * Mathf.PI * 2f / subtitleBreathSeconds);
+        float scale = 1f + subtitleBreathScale * phase;
+        subtitle.style.scale = new Scale(new Vector2(scale, scale));
     }
 
     /// <summary>Acts on an option at once, as if its bar had filled.</summary>
@@ -365,6 +385,7 @@ public sealed class ElephantWakeMenu : MonoBehaviour
         menuRoot = root;
         menuFrame = root.Q(className: FrameClass);
         menuScreen = menuFrame?.parent;
+        subtitle = root.Query<Label>().Where(l => l.text == SubtitleText).First();
         fittedRect = new Rect(-1f, -1f, -1f, -1f);
         ShowLiveScene(root);
         for (int i = 0; i < OptionTexts.Length; i++)
