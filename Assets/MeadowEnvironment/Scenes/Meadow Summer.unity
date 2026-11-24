@@ -193277,6 +193277,7 @@ GameObject:
   - component: {fileID: 1277434848}
   - component: {fileID: 1277434846}
   - component: {fileID: 1277434845}
+  - component: {fileID: 1277434851}
   m_Layer: 0
   m_Name: DigiPhant Camera Input
   m_TagString: Untagged
@@ -193299,6 +193300,7 @@ MonoBehaviour:
   controller: {fileID: 1277434847}
   motor: {fileID: 84539603}
   pictureCards: {fileID: 1277434846}
+  gestureActions: {fileID: 1277434851}
   enableLocomotion: 1
   forward:
     combination: 1
@@ -193559,6 +193561,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1277434851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1277434844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 131704190243a4ba8b8ce332791b3c83, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ElephantGestureActions
+  controller: {fileID: 1277434847}
+  motor: {fileID: 84539603}
+  performer: 1
+  rightHandAction: 1
+  bothHandsAction: 2
+  raiseThreshold: 0.5
+  lowerThreshold: 0.3
+  holdSeconds: 0.5
 --- !u!1001 &1279173653
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -260209,13 +260231,13 @@ MonoBehaviour:
     target: {fileID: 1145923136}
     radius: 6
     action: 1
-    actionHint: Press E to eat a mushroom
+    actionHint: Press E or raise your right hand to eat
     doneText: YUM!
   - title: Drink at the pond
     target: {fileID: 1051156898}
     radius: 11
     action: 2
-    actionHint: Press Q to drink
+    actionHint: Press Q or raise both hands to drink
     doneText: REFRESHED!
   - title: Reach the old statue
     target: {fileID: 1217806555}

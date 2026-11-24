@@ -17,6 +17,9 @@ public sealed class ElephantCameraLocomotion : MonoBehaviour
     public ForestElephantMotor motor;
     [Tooltip("Optional. While a mapped picture card is up, travel pauses so raising the card does not walk the elephant.")]
     public ElephantPropActions pictureCards;
+    [Tooltip("Optional. While its right-hand gesture is up (eat, or drink with both hands), travel pauses so the " +
+             "raised left hand of the drink gesture does not walk the elephant.")]
+    public ElephantGestureActions gestureActions;
 
     public bool enableLocomotion = true;
     public MovementDriver forward = new MovementDriver
@@ -42,12 +45,14 @@ public sealed class ElephantCameraLocomotion : MonoBehaviour
     /// <summary>True when camera gestures are being read (Camera mode, calibrated, P1 visible).</summary>
     public bool Reading { get; private set; }
     public bool PausedForCard { get; private set; }
+    public bool PausedForGesture { get; private set; }
 
     void Reset()
     {
         controller = GetComponent<DigiPhantController>();
         motor = FindAnyObjectByType<ForestElephantMotor>();
         pictureCards = GetComponent<ElephantPropActions>();
+        gestureActions = GetComponent<ElephantGestureActions>();
     }
 
     float flipNoticeUntil = float.NegativeInfinity;
@@ -100,7 +105,7 @@ public sealed class ElephantCameraLocomotion : MonoBehaviour
     public void Release()
     {
         Forward = Turn = 0f;
-        Reading = PausedForCard = false;
+        Reading = PausedForCard = PausedForGesture = false;
         if (motor) { motor.ExternalMove = Vector2.zero; motor.ExternalRun = false; }
     }
 
@@ -119,6 +124,8 @@ public sealed class ElephantCameraLocomotion : MonoBehaviour
         PausedForCard = Reading && pauseWhileCardShown && pictureCards && controller.TryGetProp(now, out var card, out var confidence)
                         && confidence >= pictureCards.minimumConfidence && pictureCards.ActionFor(card) != ElephantAction.None;
         if (PausedForCard) desiredForward = desiredTurn = 0f;
+        PausedForGesture = Reading && gestureActions && gestureActions.isActiveAndEnabled && gestureActions.SuppressWalking;
+        if (PausedForGesture) desiredForward = 0f;
 
         if (!Reading) Forward = Turn = 0f; // Lost tracking stops at once instead of coasting.
         else
