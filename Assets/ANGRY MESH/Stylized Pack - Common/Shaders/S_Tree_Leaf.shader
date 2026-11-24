@@ -4,6 +4,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Leaf"
 {
 	Properties
 	{
+		[Header(Elephant Camera)] _FadeOccluder( "Fade When Blocking Elephant (0/1)", Float ) = 1
+		[HideInInspector] _ObjectFade( "Object Fade (set by the elephant camera)", Range( 0, 1 ) ) = 1
 		[HideInInspector] _EmissionColor("Emission Color", Color) = (1,1,1,1)
 		[Header(Base)][Toggle( _ENABLEFLIPNORMALS_ON )] _EnableFlipNormals( "Enable Flip Normals", Float ) = 0
 		[Toggle( _ENABLEGLANCINGANGLECUT_ON )] _EnableGlancingAngleCut( "Enable Glancing Angle Cut", Float ) = 0
@@ -410,6 +412,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Leaf"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			float4 _TintColor1;
 			float4 _TintColor2;
 			float4 _BaseEmissiveColor;
@@ -794,6 +798,13 @@ Shader "ANGRYMESH/Stylized Pack/Tree Leaf"
 				#if defined(LOD_FADE_CROSSFADE)
 					LODFadeCrossFade( input.positionCS );
 				#endif
+				// Elephant camera see-through (ForestElephantCamera lowers _ObjectFade on objects blocking the view).
+				if ( _FadeOccluder > 0.5 && _ObjectFade < 0.999 )
+				{
+					const float elephantBayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+					uint2 fadePixel = (uint2)input.positionCS.xy % 4;
+					clip( _ObjectFade - ( elephantBayer[fadePixel.y * 4 + fadePixel.x] + 0.5 ) / 16.0 );
+				}
 
 				#if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
 					float4 shadowCoord = TransformWorldToShadowCoord( input.positionWS );
@@ -1383,6 +1394,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Leaf"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			float4 _TintColor1;
 			float4 _TintColor2;
 			float4 _BaseEmissiveColor;
@@ -1874,6 +1887,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Leaf"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			float4 _TintColor1;
 			float4 _TintColor2;
 			float4 _BaseEmissiveColor;
@@ -2237,6 +2252,13 @@ Shader "ANGRYMESH/Stylized Pack/Tree Leaf"
 				#if defined(LOD_FADE_CROSSFADE)
 					LODFadeCrossFade( input.positionCS );
 				#endif
+				// Elephant camera see-through (ForestElephantCamera lowers _ObjectFade on objects blocking the view).
+				if ( _FadeOccluder > 0.5 && _ObjectFade < 0.999 )
+				{
+					const float elephantBayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+					uint2 fadePixel = (uint2)input.positionCS.xy % 4;
+					clip( _ObjectFade - ( elephantBayer[fadePixel.y * 4 + fadePixel.x] + 0.5 ) / 16.0 );
+				}
 
 				#if defined( ASE_DEPTH_WRITE_ON )
 					outputDepth = input.positionCS.z;
@@ -2348,6 +2370,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Leaf"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			float4 _TintColor1;
 			float4 _TintColor2;
 			float4 _BaseEmissiveColor;
@@ -2969,6 +2993,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Leaf"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			float4 _TintColor1;
 			float4 _TintColor2;
 			float4 _BaseEmissiveColor;
@@ -3566,6 +3592,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Leaf"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			float4 _TintColor1;
 			float4 _TintColor2;
 			float4 _BaseEmissiveColor;
@@ -3973,6 +4001,13 @@ Shader "ANGRYMESH/Stylized Pack/Tree Leaf"
 				#if defined(LOD_FADE_CROSSFADE)
 					LODFadeCrossFade( input.positionCS );
 				#endif
+				// Elephant camera see-through (ForestElephantCamera lowers _ObjectFade on objects blocking the view).
+				if ( _FadeOccluder > 0.5 && _ObjectFade < 0.999 )
+				{
+					const float elephantBayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+					uint2 fadePixel = (uint2)input.positionCS.xy % 4;
+					clip( _ObjectFade - ( elephantBayer[fadePixel.y * 4 + fadePixel.x] + 0.5 ) / 16.0 );
+				}
 
 				#if defined( ASE_DEPTH_WRITE_ON )
 					outputDepth = input.positionCS.z;
@@ -4099,6 +4134,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Leaf"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			float4 _TintColor1;
 			float4 _TintColor2;
 			float4 _BaseEmissiveColor;
@@ -4562,6 +4599,8 @@ Shader "ANGRYMESH/Stylized Pack/Tree Leaf"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
+			float _ObjectFade;
+			float _FadeOccluder;
 			float4 _TintColor1;
 			float4 _TintColor2;
 			float4 _BaseEmissiveColor;

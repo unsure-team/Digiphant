@@ -154,7 +154,15 @@ public sealed class ElephantWakeMenu : MonoBehaviour
         if (Application.isPlaying || !this || !document) return;
         VisualElement root = document.rootVisualElement;
         if (root == null) return;
-        if (root != menuRoot || root.Q(className: "main-menu__vignette") == null) BindMenu(root);
+        if (root != menuRoot || root.Q(className: "main-menu__vignette") == null)
+        {
+            BindMenu(root);
+            // The Game view does not redraw on its own outside Play Mode, so without this it keeps showing the
+            // Figma screenshot it drew before the swap until something else repaints it.
+#if UNITY_EDITOR
+            UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
+#endif
+        }
         if (!viewCamera)
         {
             if (followCamera) viewCamera = followCamera.GetComponent<Camera>();

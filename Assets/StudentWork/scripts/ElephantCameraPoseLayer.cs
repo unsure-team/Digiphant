@@ -29,6 +29,9 @@ public sealed class ElephantCameraPoseLayer : MonoBehaviour
         public float degrees = 20f;
         [Tooltip("Share of this gesture kept while the elephant walks or runs. 0 lets the gait animation own the joint.")]
         [Range(0f, 1f)] public float weightWhileMoving = 1f;
+        [Tooltip("Share of this gesture kept while an action (eat, drink...) plays. 0 lets the action clip own the " +
+                 "joint, e.g. so the trunk curl does not bend the eating trunk away from the food.")]
+        [Range(0f, 1f)] public float weightDuringAction = 1f;
     }
 
     public DigiPhantController controller;
@@ -45,6 +48,9 @@ public sealed class ElephantCameraPoseLayer : MonoBehaviour
     /// <summary>0 when the elephant stands still, 1 at walking speed or faster.</summary>
     public float MovingAmount =>
         motor && motor.isActiveAndEnabled ? Mathf.Clamp01(Mathf.Abs(motor.Speed) / Mathf.Max(0.01f, motor.walkSpeed)) : 0f;
+
+    /// <summary>0 with no action playing, 1 while an action (eat, drink...) fully plays; blends with the motor's fade.</summary>
+    public float ActionAmount => motor && motor.isActiveAndEnabled ? Mathf.Clamp01(motor.ActionWeight) : 0f;
 
     void Reset()
     {
@@ -107,7 +113,8 @@ public sealed class ElephantCameraPoseLayer : MonoBehaviour
         {
             if (layer?.bones == null || layer.localAxis.sqrMagnitude < 0.0001f) continue;
             if (!TryGetControlValue(layer.control, out float value) || Mathf.Abs(value) < 0.0001f) continue;
-            float weight = Mathf.Lerp(1f, layer.weightWhileMoving, Mathf.Clamp01(movingAmount));
+            float weight = Mathf.Lerp(1f, layer.weightWhileMoving, Mathf.Clamp01(movingAmount))
+                           * Mathf.Lerp(1f, layer.weightDuringAction, ActionAmount);
             var offset = Quaternion.AngleAxis(value * layer.degrees * weight, layer.localAxis.normalized);
             foreach (var bone in layer.bones)
                 if (bone) bone.localRotation *= offset;
