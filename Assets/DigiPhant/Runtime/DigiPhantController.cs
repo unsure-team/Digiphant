@@ -22,6 +22,12 @@ namespace DigiPhant
         public string label;
         public float confidence;
     }
+    /// <summary>Mouth opening from the camera bridge's Face Landmarker (optional; older bridges omit it).</summary>
+    [Serializable] public class FacePrediction
+    {
+        public float jawOpen;
+        public float confidence;
+    }
     [Serializable] public class PoseFrame
     {
         public int version;
@@ -29,6 +35,7 @@ namespace DigiPhant
         public bool upperBodyOnly;
         public PerformerFrame[] people;
         public PropPrediction prop;
+        public FacePrediction face;
     }
     [Serializable] public class BoneControl
     {
@@ -69,6 +76,16 @@ namespace DigiPhant
         public string PropLabel { get; private set; } = "";
         public float PropConfidence { get; private set; }
         float propSeen = -1000;
+        /// <summary>Mouth opening (jawOpen blendshape, 0 closed .. 1 wide open) of the face the camera sees.</summary>
+        public float JawOpen { get; private set; }
+        float faceSeen = -1000;
+        /// <summary>The mouth opening seen within the tracking timeout, if the bridge sends faces.</summary>
+        public bool TryGetJawOpen(float now, out float jawOpen)
+        {
+            bool fresh = inputMode == InputMode.Camera && now - faceSeen <= trackingTimeout;
+            jawOpen = fresh ? JawOpen : 0;
+            return fresh;
+        }
         /// <summary>The picture card seen within the tracking timeout, if any.</summary>
         public bool TryGetProp(float now, out string label, out float confidence)
         {
@@ -174,6 +191,8 @@ namespace DigiPhant
             PropLabel = "";
             PropConfidence = 0;
             propSeen = -1000;
+            JawOpen = 0;
+            faceSeen = -1000;
         }
         public bool AcceptPacket(string json, float now)
         {
@@ -185,6 +204,9 @@ namespace DigiPhant
             if (frame.prop != null && !string.IsNullOrEmpty(frame.prop.label) && Finite(frame.prop.confidence))
             { PropLabel = frame.prop.label.Trim(); PropConfidence = Mathf.Clamp01(frame.prop.confidence); propSeen = now; }
             else { PropLabel = ""; PropConfidence = 0; }
+            // The face, like the card, does not depend on group size or calibration.
+            if (frame.face != null && Finite(frame.face.jawOpen) && frame.face.confidence > 0)
+            { JawOpen = Mathf.Clamp01(frame.face.jawOpen); faceSeen = now; }
             if (frame.performerCount != 0 && frame.performerCount != performerCount)
             {
                 Array.Clear(confidence, 0, confidence.Length);
