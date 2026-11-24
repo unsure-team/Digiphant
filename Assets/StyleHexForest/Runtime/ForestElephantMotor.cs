@@ -463,6 +463,7 @@ public sealed class ForestElephantMotor : MonoBehaviour
         float bestDistance = float.MaxValue;
         Vector3 normal = Vector3.zero;
         Collider blocker = null;
+        Vector3 blockerPoint = center + forward * radius;
         float walkableY = Mathf.Cos(character.slopeLimit * Mathf.Deg2Rad);
         for (int i = 0; i < count; i++)
         {
@@ -470,7 +471,11 @@ public sealed class ForestElephantMotor : MonoBehaviour
             if (!hit.collider || hit.collider == character || hit.collider.transform.IsChildOf(transform)) continue;
             Vector3 n = hit.distance > 0f ? hit.normal : -forward; // a cast that starts touching reports no normal
             if (Vector3.Dot(n, up) >= walkableY) continue; // ground or a ramp it can walk up
-            if (hit.distance < bestDistance) { bestDistance = hit.distance; normal = n; blocker = hit.collider; }
+            if (hit.distance < bestDistance)
+            {
+                bestDistance = hit.distance; normal = n; blocker = hit.collider;
+                blockerPoint = hit.distance > 0f ? hit.point : center + forward * radius;
+            }
         }
         Vector3 flatNormal = blocker ? Vector3.ProjectOnPlane(normal, up) : Vector3.zero;
         float headOn = flatNormal.sqrMagnitude > 1e-4f ? Mathf.Clamp01(-Vector3.Dot(forward, flatNormal.normalized)) : 0f;
@@ -491,7 +496,10 @@ public sealed class ForestElephantMotor : MonoBehaviour
         else if (obstacleClock < obstacleSideUntil && obstacleSide != 0f) side = obstacleSide;
         else
         {
-            float contactX = transform.InverseTransformPoint(blocker.ClosestPoint(center)).x;
+            // ClosestPoint only works on primitive and convex mesh colliders; rocks and cliffs are often concave meshes,
+            // so for those use the point the cast touched.
+            Vector3 contact = SupportsClosestPoint(blocker) ? blocker.ClosestPoint(center) : blockerPoint;
+            float contactX = transform.InverseTransformPoint(contact).x;
             side = Mathf.Abs(contactX) > 0.05f ? -Mathf.Sign(contactX) : (obstacleSide != 0f ? obstacleSide : 1f);
         }
         if (side != obstacleSide) obstacleSideUntil = obstacleClock + 0.6f;
@@ -507,6 +515,9 @@ public sealed class ForestElephantMotor : MonoBehaviour
     }
 
     // Once past the obstacle, ease back to the heading the elephant had before it started steering round.
+    private static bool SupportsClosestPoint(Collider c) =>
+        c is BoxCollider || c is SphereCollider || c is CapsuleCollider || (c is MeshCollider mesh && mesh.convex);
+
     private float ReturnToCourse()
     {
         if (!hasIntendedHeading) return 0f;
