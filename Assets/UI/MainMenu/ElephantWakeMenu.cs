@@ -66,6 +66,10 @@ public sealed class ElephantWakeMenu : MonoBehaviour
     [Range(0f, 1f)] public float leanRearm = 0.15f;
     [Tooltip("Raise either hand above this (from the neutral pose) to hold confirm.")]
     [Range(0.05f, 1f)] public float handThreshold = 0.5f;
+    [Tooltip("With two or more people the confirm bar splits into one segment per performer: each fills while that " +
+             "person raises a hand, and the option is chosen once every segment is full. A segment turns red while " +
+             "the camera cannot see its performer. Leaning to choose follows the elephant's steering performer.")]
+    public bool groupConfirm = true;
 
     [Header("Waking")]
     [Min(0.05f)] public float menuFadeSeconds = 0.6f;
@@ -80,6 +84,12 @@ public sealed class ElephantWakeMenu : MonoBehaviour
     public Option Selected { get; private set; }
     /// <summary>Confirm bar of the selected option, 0..1.</summary>
     public float Progress { get; private set; }
+    /// <summary>Group confirm: fill of each performer's segment (0..1), index 0 = P1.</summary>
+    public float SegmentProgress(int performerIndex) => performerIndex >= 0 && performerIndex < groupProgress.Length ? groupProgress[performerIndex] : 0f;
+    /// <summary>Segments in the confirm bar (1 = a single bar).</summary>
+    public int SegmentCount { get; private set; } = 1;
+    private readonly float[] groupProgress = new float[4];
+    private readonly bool[] groupVisible = { true, true, true, true };
     /// <summary>The option that woke the elephant (Resume or NewGame) once the menu is confirmed.</summary>
     public Option Chosen { get; private set; }
 
@@ -90,6 +100,8 @@ public sealed class ElephantWakeMenu : MonoBehaviour
     static readonly Color SelectedTrack = new Color(1f, 1f, 1f, 0.2f);
     static readonly Color IdleText = new Color32(0xF2, 0xF7, 0xEA, 0xFF);
     static readonly Color BarColor = new Color32(0xD6, 0xF5, 0x7A, 0xFF);
+    // Group confirm: the segment of a performer the camera cannot see.
+    static readonly Color MissingTrack = new Color(1f, 0.35f, 0.3f, 0.55f);
     static readonly string[] OptionTexts = { "RESUME", "NEW GAME", "EXIT" };
     const string SubtitleText = "WAKE THE ELEPHANT";
 
@@ -97,6 +109,7 @@ public sealed class ElephantWakeMenu : MonoBehaviour
     {
         public VisualElement box, track, fill;
         public Label label;
+        public VisualElement[] segments, segmentFills; // group confirm, one per performer
     }
 
     private readonly OptionView[] options = new OptionView[3];
@@ -251,9 +264,7 @@ public sealed class ElephantWakeMenu : MonoBehaviour
                 }
                 else if (Mathf.Abs(lean) <= leanRearm) leanArmed = true;
             }
-            bool left = gestures.TryReadMovement(performer, Movement.LeftHandHeight, now, out float leftHand) && leftHand >= handThreshold;
-            bool right = gestures.TryReadMovement(performer, Movement.RightHandHeight, now, out float rightHand) && rightHand >= handThreshold;
-            holding |= left || right;
+            if (SegmentCount <= 1) holding |= HandUp(performer, now);
         }
 
         if (step != 0)
@@ -262,11 +273,84 @@ public sealed class ElephantWakeMenu : MonoBehaviour
             if (!pointerHolding) holding = false; // A new choice starts from an empty bar.
         }
 
-        Progress = holding
-            ? Mathf.MoveTowards(Progress, 1f, dt / holdSeconds)
-            : Mathf.MoveTowards(Progress, 0f, dt / drainSeconds);
+        SetSegmentCount(groupConfirm && gestures ? Mathf.Clamp(gestures.performerCount, 1, 4) : 1);
+        if (SegmentCount <= 1)
+            Progress = holding
+                ? Mathf.MoveTowards(Progress, 1f, dt / holdSeconds)
+                : Mathf.MoveTowards(Progress, 0f, dt / drainSeconds);
+        else
+        {
+            // Each performer fills their own segment; keys and the mouse fill them all.
+            bool camera = useGestures && gestures && gestures.inputMode == InputMode.Camera;
+            float now = Time.realtimeSinceStartup;
+            float least = 1f;
+            for (int i = 0; i < SegmentCount; i++)
+            {
+                groupVisible[i] = !camera || gestures.IsTracked(i + 1, now);
+                bool up = holding || (camera && gestures.IsCalibrated && HandUp(i + 1, now));
+                groupProgress[i] = up
+                    ? Mathf.MoveTowards(groupProgress[i], 1f, dt / holdSeconds)
+                    : Mathf.MoveTowards(groupProgress[i], 0f, dt / drainSeconds);
+                least = Mathf.Min(least, groupProgress[i]);
+            }
+            Progress = least;
+        }
         ShowProgress();
         if (Progress >= 1f) Confirm(Selected);
+    }
+
+    private bool HandUp(int who, float now) =>
+        (gestures.TryReadMovement(who, Movement.LeftHandHeight, now, out float leftHand) && leftHand >= handThreshold) ||
+        (gestures.TryReadMovement(who, Movement.RightHandHeight, now, out float rightHand) && rightHand >= handThreshold);
+
+    private void SetSegmentCount(int count)
+    {
+        if (count == SegmentCount) return;
+        SegmentCount = count;
+        for (int i = 0; i < groupProgress.Length; i++) groupProgress[i] = 0f;
+        Progress = 0f;
+        BuildSegments();
+        Select(Selected);
+    }
+
+    // One segment per performer inside each option's confirm track (the Figma single fill is hidden meanwhile).
+    private void BuildSegments()
+    {
+        foreach (OptionView view in options)
+        {
+            if (view?.track == null) continue;
+            if (view.segments != null) foreach (VisualElement old in view.segments) old.parent?.RemoveFromHierarchy();
+            view.segments = view.segmentFills = null;
+            if (view.fill != null) view.fill.style.display = SegmentCount > 1 ? DisplayStyle.None : DisplayStyle.Flex;
+            if (SegmentCount <= 1) continue;
+            view.segments = new VisualElement[SegmentCount];
+            view.segmentFills = new VisualElement[SegmentCount];
+            float share = 100f / SegmentCount;
+            for (int i = 0; i < SegmentCount; i++)
+            {
+                // A slot of the track, an inset bar inside it (leaves a small gap between segments), and its fill.
+                var slot = new VisualElement { name = "confirm-segment-P" + (i + 1), pickingMode = PickingMode.Ignore };
+                slot.style.position = Position.Absolute;
+                slot.style.top = 0f; slot.style.bottom = 0f;
+                slot.style.left = Length.Percent(share * i);
+                slot.style.width = Length.Percent(share);
+                var segment = new VisualElement { pickingMode = PickingMode.Ignore };
+                segment.style.position = Position.Absolute;
+                segment.style.top = 0f; segment.style.bottom = 0f;
+                segment.style.left = i == 0 ? 0f : 3f;
+                segment.style.right = i == SegmentCount - 1 ? 0f : 3f;
+                segment.style.overflow = Overflow.Hidden;
+                var fill = new VisualElement { pickingMode = PickingMode.Ignore };
+                fill.style.position = Position.Absolute;
+                fill.style.left = 0f; fill.style.top = 0f; fill.style.bottom = 0f;
+                fill.style.width = Length.Percent(0f);
+                segment.Add(fill);
+                slot.Add(segment);
+                view.track.Add(slot);
+                view.segments[i] = segment;
+                view.segmentFills[i] = fill;
+            }
+        }
     }
 
     // "WAKE THE ELEPHANT" slowly grows and shrinks like a sleeping breath, about its centre.
@@ -424,6 +508,8 @@ public sealed class ElephantWakeMenu : MonoBehaviour
             box.RegisterCallback<PointerUpEvent>(_ => pointerHolding = false);
             box.RegisterCallback<PointerLeaveEvent>(_ => pointerHolding = false);
         }
+        // A rebuilt tree has fresh option elements: put the group segments back.
+        if (SegmentCount > 1) BuildSegments();
     }
 
     // The Figma frame carries a screenshot of the scene as its background, and its vignette and top shade are fixed
@@ -532,7 +618,11 @@ public sealed class ElephantWakeMenu : MonoBehaviour
 
     private void Select(Option option)
     {
-        if (Selected != option) Progress = 0f;
+        if (Selected != option)
+        {
+            Progress = 0f;
+            for (int i = 0; i < groupProgress.Length; i++) groupProgress[i] = 0f;
+        }
         Selected = option;
         for (int i = 0; i < options.Length; i++)
         {
@@ -546,6 +636,9 @@ public sealed class ElephantWakeMenu : MonoBehaviour
             view.label.style.color = on ? SelectedText : IdleText;
             if (view.track != null) view.track.style.backgroundColor = on ? SelectedTrack : Color.clear;
             if (view.fill != null) view.fill.style.backgroundColor = on ? BarColor : Color.clear;
+            if (view.segments != null)
+                for (int k = 0; k < view.segments.Length; k++)
+                    view.segmentFills[k].style.backgroundColor = on ? BarColor : Color.clear;
         }
         ShowProgress();
     }
@@ -555,6 +648,17 @@ public sealed class ElephantWakeMenu : MonoBehaviour
         for (int i = 0; i < options.Length; i++)
         {
             OptionView view = options[i];
+            if (view?.segments != null)
+            {
+                bool on = i == (int)Selected;
+                if (view.track != null) view.track.style.backgroundColor = Color.clear;
+                for (int k = 0; k < view.segments.Length; k++)
+                {
+                    view.segments[k].style.backgroundColor = !on ? Color.clear : groupVisible[k] ? SelectedTrack : MissingTrack;
+                    view.segmentFills[k].style.width = Length.Percent((on ? groupProgress[k] : 0f) * 100f);
+                }
+                continue;
+            }
             if (view?.fill == null) continue;
             float value = i == (int)Selected ? Progress : 0f;
             view.fill.style.width = Length.Percent(value * 100f);

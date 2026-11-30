@@ -881,6 +881,7 @@ MonoBehaviour:
   leanThreshold: 0.35
   leanRearm: 0.15
   handThreshold: 0.5
+  groupConfirm: 1
   menuFadeSeconds: 0.6
   cameraSwingSeconds: 3
   swingRise: 18
@@ -13256,6 +13257,7 @@ GameObject:
   - component: {fileID: 1335998381}
   - component: {fileID: 1335998382}
   - component: {fileID: 1335998388}
+  - component: {fileID: 1335998389}
   m_Layer: 0
   m_Name: DigiPhant Camera Input
   m_TagString: Untagged
@@ -13595,6 +13597,24 @@ MonoBehaviour:
   closeThreshold: 0.25
   holdSeconds: 0.25
   logActions: 1
+--- !u!114 &1335998389
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335998380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50cd77ac5a3c34a13b9047c97a9190bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ElephantPerformerRoles
+  controller: {fileID: 1335998384}
+  locomotion: {fileID: 1335998381}
+  gestures: {fileID: 1335998382}
+  movePerformer: 1
+  steerPerformer: 2
+  actionPerformer: 3
 --- !u!1 &1345546835
 GameObject:
   m_ObjectHideFlags: 0

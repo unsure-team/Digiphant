@@ -2,8 +2,8 @@
 
 The instructor starter's camera bridge lives in `DigiPhantStarter/Tracking/`, a separate clone that this
 repository ignores. These are the team's versions of `bridge.py` and `test_bridge.py`. Compared with the starter,
-they also run MediaPipe **Face Landmarker** and send the mouth opening (`jawOpen` blendshape, 0 closed to 1
-wide open) to Unity as `"face": {"jawOpen": ..., "confidence": 1}`.
+they also run MediaPipe **Face Landmarker** (up to four faces) and send the widest mouth opening (`jawOpen`
+blendshape, 0 closed to 1 wide open) to Unity, so any performer can trigger it as `"face": {"jawOpen": ..., "confidence": 1}`.
 
 In Unity, `ElephantFaceActions` (on *DigiPhant Camera Input* in Meadow Summer and L_Savannah) makes the
 elephant **trumpet** when the mouth opens wide (≥ 0.5) for 0.25 s. It fires once per opening and re-arms after

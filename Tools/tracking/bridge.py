@@ -14,17 +14,14 @@ FACE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarke
 
 
 def mouth_open(result):
-    """jawOpen blendshape (0 closed .. 1 wide open) of the largest face in a FaceLandmarker result, or None."""
-    best, best_size = None, -1.0
-    for index, landmarks in enumerate(result.face_landmarks or []):
-        if index >= len(result.face_blendshapes or []):
-            break
-        xs = [p.x for p in landmarks]
-        ys = [p.y for p in landmarks]
-        size = (max(xs) - min(xs)) * (max(ys) - min(ys))
-        jaw = next((c.score for c in result.face_blendshapes[index] if c.category_name == 'jawOpen'), None)
-        if jaw is not None and math.isfinite(jaw) and size > best_size:
-            best, best_size = max(0.0, min(1.0, float(jaw))), size
+    """Widest mouth opening (jawOpen blendshape, 0 closed .. 1 wide open) among the faces in a FaceLandmarker
+    result, or None without a face. Any performer opening their mouth counts."""
+    best = None
+    for shapes in result.face_blendshapes or []:
+        jaw = next((c.score for c in shapes if c.category_name == 'jawOpen'), None)
+        if jaw is not None and math.isfinite(jaw):
+            jaw = max(0.0, min(1.0, float(jaw)))
+            best = jaw if best is None else max(best, jaw)
     return best
 
 
@@ -180,7 +177,7 @@ def main():
         min_tracking_confidence=.5)
     face_options = vision.FaceLandmarkerOptions(
         base_options=python.BaseOptions(model_asset_path=str(args.face_model)),
-        running_mode=vision.RunningMode.VIDEO, num_faces=1,
+        running_mode=vision.RunningMode.VIDEO, num_faces=4,
         output_face_blendshapes=True) if use_face else None
     tracker = PerformerTracker(args.people)
     camera = cv2.VideoCapture(args.camera)
