@@ -78,20 +78,17 @@ class TrackingTests(unittest.TestCase):
 
 
 class MouthOpenTest(unittest.TestCase):
-    """mouth_open picks the largest face's jawOpen blendshape and clamps it."""
+    """mouth_open takes the widest jawOpen among all faces (anyone can trumpet) and clamps it."""
     @staticmethod
-    def _face(x0, x1, jaw):
-        point = lambda x, y: SimpleNamespace(x=x, y=y)
-        landmarks = [point(x0, .2), point(x1, .2 + (x1 - x0))]
-        shapes = [SimpleNamespace(category_name='mouthSmileLeft', score=.9),
-                  SimpleNamespace(category_name='jawOpen', score=jaw)]
-        return landmarks, shapes
+    def _shapes(jaw):
+        return [SimpleNamespace(category_name='mouthSmileLeft', score=.9),
+                SimpleNamespace(category_name='jawOpen', score=jaw)]
 
-    def test_largest_face_and_clamp(self):
-        small, small_shapes = self._face(.1, .15, .9)
-        big, big_shapes = self._face(.4, .7, 1.4)
-        result = SimpleNamespace(face_landmarks=[small, big], face_blendshapes=[small_shapes, big_shapes])
+    def test_widest_mouth_and_clamp(self):
+        result = SimpleNamespace(face_blendshapes=[self._shapes(.2), self._shapes(1.4), self._shapes(.6)])
         self.assertEqual(mouth_open(result), 1.0)
+        result = SimpleNamespace(face_blendshapes=[self._shapes(.2), self._shapes(.65)])
+        self.assertAlmostEqual(mouth_open(result), .65)
 
     def test_no_face(self):
         self.assertIsNone(mouth_open(SimpleNamespace(face_landmarks=[], face_blendshapes=[])))

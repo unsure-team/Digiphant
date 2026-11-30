@@ -12812,6 +12812,7 @@ MonoBehaviour:
   actionFadeSeconds: 0.35
   actionStartSpeed: 0.05
   eatWhileMoving: 1
+  trumpetWhileMoving: 1
   eatBodyBlendSeconds: 0.3
 --- !u!143 &84539604
 CharacterController:
@@ -82540,7 +82541,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.1
-  far clip plane: 1000
+  far clip plane: 400
   field of view: 52
   orthographic: 0
   orthographic size: 5
@@ -193634,6 +193635,7 @@ GameObject:
   - component: {fileID: 1277434845}
   - component: {fileID: 1277434851}
   - component: {fileID: 1277434852}
+  - component: {fileID: 1277434853}
   m_Layer: 0
   m_Name: DigiPhant Camera Input
   m_TagString: Untagged
@@ -193973,6 +193975,24 @@ MonoBehaviour:
   closeThreshold: 0.25
   holdSeconds: 0.25
   logActions: 1
+--- !u!114 &1277434853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1277434844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50cd77ac5a3c34a13b9047c97a9190bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ElephantPerformerRoles
+  controller: {fileID: 1277434847}
+  locomotion: {fileID: 1277434845}
+  gestures: {fileID: 1277434851}
+  movePerformer: 1
+  steerPerformer: 2
+  actionPerformer: 3
 --- !u!1001 &1279173653
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -260164,6 +260184,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3453218125792102097, guid: 73969d70fdd363647a016ca74043acb9, type: 3}
   m_PrefabInstance: {fileID: 1744481696}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1744492085
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1744492087}
+  - component: {fileID: 1744492086}
+  m_Layer: 0
+  m_Name: Quality Mode
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1744492086
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1744492085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87e51bbf092954450b119b9df4fc7b33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QualityModeSwitch
+  preferredLevel: Laptop
+  alternateLevel: PC
+  toggleKey: 101
+--- !u!4 &1744492087
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1744492085}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1744701322
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -267043,7 +267110,7 @@ Terrain:
   m_HeightmapMaximumLOD: 0
   m_ShadowCastingMode: 2
   m_DrawHeightmap: 1
-  m_DrawInstanced: 0
+  m_DrawInstanced: 1
   m_DrawTreesAndFoliage: 1
   m_StaticShadowCaster: 0
   m_IgnoreQualitySettings: 0
@@ -300992,6 +301059,7 @@ MonoBehaviour:
   leanThreshold: 0.35
   leanRearm: 0.15
   handThreshold: 0.5
+  groupConfirm: 1
   menuFadeSeconds: 0.6
   cameraSwingSeconds: 3
   swingRise: 18
@@ -317474,3 +317542,4 @@ SceneRoots:
   - {fileID: 2028799767}
   - {fileID: 1749078207}
   - {fileID: 1730683810}
+  - {fileID: 1744492087}

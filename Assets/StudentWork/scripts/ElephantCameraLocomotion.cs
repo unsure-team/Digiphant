@@ -101,6 +101,14 @@ public sealed class ElephantCameraLocomotion : MonoBehaviour
 
     void OnDisable() => Release();
 
+    bool DrivesForward(int performer)
+    {
+        if (forward?.sources == null) return false;
+        foreach (var source in forward.sources)
+            if (source != null && source.performer == performer) return true;
+        return false;
+    }
+
     /// <summary>Stops feeding the motor and clears what this component gave it.</summary>
     public void Release()
     {
@@ -124,7 +132,10 @@ public sealed class ElephantCameraLocomotion : MonoBehaviour
         PausedForCard = Reading && pauseWhileCardShown && pictureCards && controller.TryGetProp(now, out var card, out var confidence)
                         && confidence >= pictureCards.minimumConfidence && pictureCards.ActionFor(card) != ElephantAction.None;
         if (PausedForCard) desiredForward = desiredTurn = 0f;
-        PausedForGesture = Reading && gestureActions && gestureActions.isActiveAndEnabled && gestureActions.SuppressWalking;
+        // Solo: the eat/drink hand belongs to the person who walks, so it always pauses walking.
+        // Group: another person eats or drinks, so it pauses walking only at food or water, where the action plays.
+        PausedForGesture = Reading && gestureActions && gestureActions.isActiveAndEnabled && gestureActions.SuppressWalking
+                           && (DrivesForward(gestureActions.performer) || gestureActions.ActionAvailableHere);
         if (PausedForGesture) desiredForward = 0f;
 
         if (!Reading) Forward = Turn = 0f; // Lost tracking stops at once instead of coasting.
