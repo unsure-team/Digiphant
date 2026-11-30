@@ -12812,6 +12812,7 @@ MonoBehaviour:
   actionFadeSeconds: 0.35
   actionStartSpeed: 0.05
   eatWhileMoving: 1
+  trumpetWhileMoving: 1
   eatBodyBlendSeconds: 0.3
 --- !u!143 &84539604
 CharacterController:
