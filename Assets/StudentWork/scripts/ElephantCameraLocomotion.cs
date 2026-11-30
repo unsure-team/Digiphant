@@ -132,9 +132,10 @@ public sealed class ElephantCameraLocomotion : MonoBehaviour
         PausedForCard = Reading && pauseWhileCardShown && pictureCards && controller.TryGetProp(now, out var card, out var confidence)
                         && confidence >= pictureCards.minimumConfidence && pictureCards.ActionFor(card) != ElephantAction.None;
         if (PausedForCard) desiredForward = desiredTurn = 0f;
-        // Only when the eat/drink hand belongs to the person who walks (solo); in a group another person eats.
+        // Solo: the eat/drink hand belongs to the person who walks, so it always pauses walking.
+        // Group: another person eats or drinks, so it pauses walking only at food or water, where the action plays.
         PausedForGesture = Reading && gestureActions && gestureActions.isActiveAndEnabled && gestureActions.SuppressWalking
-                           && DrivesForward(gestureActions.performer);
+                           && (DrivesForward(gestureActions.performer) || gestureActions.ActionAvailableHere);
         if (PausedForGesture) desiredForward = 0f;
 
         if (!Reading) Forward = Turn = 0f; // Lost tracking stops at once instead of coasting.
