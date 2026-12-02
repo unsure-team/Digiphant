@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -10,6 +11,7 @@ public static class StandaloneMacBuild
     const string ScenePath = "Assets/StudentWork/Scenes/Meadow Summer.unity";
     const string DefaultOutput = "Builds/macOS/DigiPhant.app";
     const string BridgeSource = "Builds/Support/DigiPhantBridge";
+    const string IconPath = "Assets/StudentWork/Icon/DigiPhantIcon.png"; // source: Tools/icon/DigiPhantIcon.svg
 
     [MenuItem("DigiPhant/Build macOS Standalone")]
     public static void BuildFromMenu() => Build();
@@ -27,6 +29,7 @@ public static class StandaloneMacBuild
             throw new FileNotFoundException(
                 "Build the standalone camera helper before running the Unity build.", bridgeExecutable);
 
+        ApplyAppIcon();
         Directory.CreateDirectory(Path.GetDirectoryName(output));
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
@@ -47,6 +50,29 @@ public static class StandaloneMacBuild
         Run("/usr/bin/xattr", $"-cr {Quote(output)}");
         Run("/usr/bin/codesign", $"--force --deep --sign - {Quote(output)}");
         UnityEngine.Debug.Log($"DIGIPHANT_STANDALONE_BUILD_OK {output}");
+    }
+
+    // Uses the DigiPhant icon as the default player icon unless the team has already chosen one.
+    [MenuItem("DigiPhant/Apply App Icon")]
+    public static void ApplyAppIcon()
+    {
+        var current = PlayerSettings.GetIcons(NamedBuildTarget.Unknown, IconKind.Any);
+        if (current.Length > 0 && current[0] != null) return;
+
+        var importer = AssetImporter.GetAtPath(IconPath) as TextureImporter;
+        if (importer == null)
+            throw new FileNotFoundException("App icon texture is missing.", IconPath);
+        importer.textureType = TextureImporterType.Default;
+        importer.npotScale = TextureImporterNPOTScale.None;
+        importer.mipmapEnabled = false;
+        importer.alphaIsTransparency = true;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.SaveAndReimport();
+
+        var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
+        PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+        AssetDatabase.SaveAssets();
+        UnityEngine.Debug.Log("DigiPhant app icon set from " + IconPath);
     }
 
     static string CommandLineOutput()
