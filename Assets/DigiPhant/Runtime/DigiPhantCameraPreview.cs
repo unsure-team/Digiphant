@@ -93,12 +93,23 @@ namespace DigiPhant
         }
         void LaunchBridge()
         {
+#if UNITY_EDITOR || UNITY_STANDALONE_OSX
 #if UNITY_EDITOR
             string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../DigiPhantStarter/Tracking"));
             string executable = Path.Combine(folder, Application.platform == RuntimePlatform.WindowsEditor
                 ? ".venv/Scripts/python.exe" : ".venv/bin/python");
             if (!File.Exists(executable) || !File.Exists(Path.Combine(folder, "pose_landmarker_full.task")))
             { Status = "Camera setup needed: follow DigiPhantStarter/README.md section 3."; return; }
+#else
+            // The standalone build copies a PyInstaller bundle beside the game's Data directory.
+            // It contains Python, MediaPipe, OpenCV and the tracking models, so players do not
+            // need Unity, Homebrew or a separate Python installation.
+            string folder = Path.GetFullPath(Path.Combine(
+                Application.dataPath, "../DigiPhantTracking/DigiPhantBridge"));
+            string executable = Path.Combine(folder, "DigiPhantBridge");
+            if (!File.Exists(executable))
+            { Status = "Camera helper is missing from this game build."; return; }
+#endif
             try
             {
                 lock (outputLock) bridgeOutput = "";
@@ -124,7 +135,7 @@ namespace DigiPhant
                 Status = "Camera launch failed: " + e.Message;
             }
 #else
-            Status = "Start the camera bridge on this computer.";
+            Status = "Automatic camera tracking is not packaged for this platform.";
 #endif
         }
         void CaptureOutput(object sender, DataReceivedEventArgs args)
