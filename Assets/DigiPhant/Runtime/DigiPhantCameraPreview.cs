@@ -101,21 +101,32 @@ namespace DigiPhant
             if (!File.Exists(executable) || !File.Exists(Path.Combine(folder, "pose_landmarker_full.task")))
             { Status = "Camera setup needed: follow DigiPhantStarter/README.md section 3."; return; }
 #else
-            // The standalone build copies a PyInstaller bundle beside the game's Data directory.
+            // The standalone build copies a PyInstaller bundle into DigiPhant.app/Contents/Resources.
             // It contains Python, MediaPipe, OpenCV and the tracking models, so players do not
             // need Unity, Homebrew or a separate Python installation.
+            // On a macOS player Application.dataPath is DigiPhant.app/Contents.
             string folder = Path.GetFullPath(Path.Combine(
-                Application.dataPath, "../DigiPhantTracking/DigiPhantBridge"));
+                Application.dataPath, "Resources/DigiPhantTracking/DigiPhantBridge"));
             string executable = Path.Combine(folder, "DigiPhantBridge");
             if (!File.Exists(executable))
-            { Status = "Camera helper is missing from this game build."; return; }
+            {
+                UnityEngine.Debug.LogWarning("DigiPhant camera bridge: helper not found at '" + executable +
+                    "' (Application.dataPath = '" + Application.dataPath + "').");
+                Status = "Camera helper is missing from this game build.";
+                return;
+            }
 #endif
             try
             {
                 lock (outputLock) bridgeOutput = "";
                 // WorkingDirectory makes all arguments fixed filenames or validated integers.
+#if UNITY_EDITOR
+                const string scriptArgs = "-u bridge.py "; // venv Python runs the bridge script
+#else
+                const string scriptArgs = "";              // the PyInstaller helper is the bridge itself
+#endif
                 var info = new ProcessStartInfo(executable,
-                    "-u bridge.py --no-window --people " + controller.performerCount +
+                    scriptArgs + "--no-window --people " + controller.performerCount +
                     " --camera " + Mathf.Clamp(cameraIndex, 0, 8) + " --port " + controller.port)
                 {
                     WorkingDirectory = folder, UseShellExecute = false, CreateNoWindow = true,
