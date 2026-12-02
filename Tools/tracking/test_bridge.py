@@ -1,6 +1,8 @@
 import unittest
 from types import SimpleNamespace
-from bridge import PerformerTracker, extract_features, mouth_open, requested_count
+import argparse
+from bridge import (PerformerTracker, builtin_camera_index, camera_choice, extract_features, mouth_open,
+                    requested_count)
 
 
 class TrackingTests(unittest.TestCase):
@@ -92,6 +94,30 @@ class MouthOpenTest(unittest.TestCase):
 
     def test_no_face(self):
         self.assertIsNone(mouth_open(SimpleNamespace(face_landmarks=[], face_blendshapes=[])))
+
+
+
+class CameraChoiceTest(unittest.TestCase):
+    BUILT_IN = ('6C707041-05AC-0011-0003-000000000001', 'AVCaptureDeviceTypeBuiltInWideAngleCamera', 'MacBook Air Camera')
+    IPHONE = ('2A3F9C10-0000-0000-0000-0000000000AA', 'AVCaptureDeviceTypeContinuityCamera', 'iPhone Camera')
+    USB = ('0x1420000046d0825', 'AVCaptureDeviceTypeExternal', 'USB Webcam')
+
+    def test_built_in_camera_is_found_after_an_iphone_in_opencv_order(self):
+        # OpenCV sorts by uniqueID, so the iPhone is camera 0 here and the Mac's camera is camera 1.
+        self.assertEqual(builtin_camera_index([self.BUILT_IN, self.IPHONE]), 1)
+        self.assertEqual(builtin_camera_index([self.IPHONE, self.USB, self.BUILT_IN]), 2)
+
+    def test_built_in_camera_alone_and_missing(self):
+        self.assertEqual(builtin_camera_index([self.BUILT_IN]), 0)
+        self.assertIsNone(builtin_camera_index([self.IPHONE, self.USB]))
+        self.assertIsNone(builtin_camera_index([]))
+
+    def test_camera_argument(self):
+        self.assertEqual(camera_choice('auto'), 'auto')
+        self.assertEqual(camera_choice('2'), 2)
+        for bad in ('9', '-1', 'iphone'):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                camera_choice(bad)
 
 
 if __name__ == '__main__':

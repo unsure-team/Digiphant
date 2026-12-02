@@ -12,6 +12,9 @@ namespace DigiPhant
     {
         public bool autoStartBridge = true;
         [Range(0, 8)] public int cameraIndex;
+        [Tooltip("Standalone macOS build: use the Mac's built-in camera, not an iPhone (Continuity Camera). " +
+                 "Turn off to use Camera Index instead.")]
+        public bool useBuiltInMacCamera = true;
         public bool showPreview = true;
         public string Status { get; private set; } = "Starting camera...";
         public bool HasLiveFrame => texture != null && Time.realtimeSinceStartup - lastFrame < 2;
@@ -119,15 +122,18 @@ namespace DigiPhant
             try
             {
                 lock (outputLock) bridgeOutput = "";
-                // WorkingDirectory makes all arguments fixed filenames or validated integers.
+                // WorkingDirectory makes all arguments fixed filenames, fixed words or validated integers.
+                string camera = Mathf.Clamp(cameraIndex, 0, 8).ToString();
 #if UNITY_EDITOR
                 const string scriptArgs = "-u bridge.py "; // venv Python runs the bridge script
 #else
                 const string scriptArgs = "";              // the PyInstaller helper is the bridge itself
+                // The helper finds the built-in camera by name, because an iPhone can take camera 0.
+                if (useBuiltInMacCamera) camera = "auto";
 #endif
                 var info = new ProcessStartInfo(executable,
                     scriptArgs + "--no-window --people " + controller.performerCount +
-                    " --camera " + Mathf.Clamp(cameraIndex, 0, 8) + " --port " + controller.port)
+                    " --camera " + camera + " --port " + controller.port)
                 {
                     WorkingDirectory = folder, UseShellExecute = false, CreateNoWindow = true,
                     RedirectStandardOutput = true, RedirectStandardError = true
