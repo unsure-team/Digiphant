@@ -12,7 +12,7 @@ Keep the supplied `Packages` and `ProjectSettings`. Unity resolves the project p
 
 ## 1. Install the project
 
-Run these commands before opening Unity:
+From a terminal, clone the project and restore its assets before opening Unity.
 
 ```sh
 git lfs install
@@ -24,7 +24,9 @@ python3.12 Tools/setup_project.py
 
 On Windows, use `py -3.12 Tools/setup_project.py` for the last command.
 
-The setup script reads [starter-lock.json](starter-lock.json), retrieves [the instructor starter](https://github.com/kommanderpi/studentstarter/tree/4e6dab5271c618d1c0bfb2022c41c0d37cd8d69f) at commit `4e6dab5271c618d1c0bfb2022c41c0d37cd8d69f`, checks its assets and pose model, and creates `DigiPhantStarter/Tracking/.venv`. The starter stays beside `Assets`, not inside it. The existing checkout currently needs Git LFS to retrieve its tracked asset files.
+Git LFS retrieves the Meadow environment and animal assets tracked in the team project. The setup script checks out the [instructor starter](https://github.com/kommanderpi/studentstarter/tree/4e6dab5271c618d1c0bfb2022c41c0d37cd8d69f) at commit `4e6dab5271c618d1c0bfb2022c41c0d37cd8d69f` and restores 17 elephant FBX files and two textures to `Assets/Elephant`. Their original `.meta` files are tracked in the team project so Unity can resolve the scene's existing references.
+
+The pose model stays at `DigiPhantStarter/Tracking/pose_landmarker_full.task`. Setup verifies its checksum and installs the camera dependencies in `DigiPhantStarter/Tracking/.venv`. To check the installation later, run `python3.12 Tools/setup_project.py --verify-only` from the project root. The asset list and version checksums are in [starter-lock.json](starter-lock.json).
 
 ## 2. Open the scene and start tracking
 
@@ -79,3 +81,15 @@ Complete the Meadow Summer objectives in order: eat mushrooms, drink at the pond
 If a performer is not detected, check the preview and adjust their position until all required body landmarks are visible. Multi-person tracking remains sensitive to the setup, as described in the [group reflection](README.md#remaining-limitation).
 
 When finished, leave Unity Play mode and press **Ctrl+C** in the terminal to stop the camera bridge.
+
+## Build the macOS app
+
+1. Complete the project installation above on a Mac using Python 3.12. In Unity Hub, install the macOS build support module for Unity **6000.6.10f1** if needed.
+2. From the project root, package the camera helper and its models.
+
+```sh
+DigiPhantStarter/Tracking/.venv/bin/python -m pip install 'pyinstaller==6.17.0'
+DigiPhantStarter/Tracking/.venv/bin/python Tools/build_mac_helper.py
+```
+
+3. In the Meadow Summer scene, enable **Auto Start Bridge** on **DigiPhant Camera Input** so the app starts its bundled camera helper, then save the scene. Choose **DigiPhant → Build macOS Standalone** in the Unity menu. The build writes `Builds/macOS/DigiPhant.app`.

@@ -45,7 +45,8 @@ public static class StandaloneMacBuild
 
         string tracking = Path.Combine(output, "Contents/Resources/DigiPhantTracking/DigiPhantBridge");
         if (Directory.Exists(tracking)) Directory.Delete(tracking, true);
-        CopyDirectory(bridge, tracking);
+        // Preserve executable permissions and framework symlinks in the Python bundle.
+        Run("/usr/bin/ditto", $"{Quote(bridge)} {Quote(tracking)}");
 
         Run("/usr/bin/xattr", $"-cr {Quote(output)}");
         Run("/usr/bin/codesign", $"--force --deep --sign - {Quote(output)}");
@@ -81,15 +82,6 @@ public static class StandaloneMacBuild
         for (int i = 0; i + 1 < args.Length; i++)
             if (args[i] == "-buildOutput") return args[i + 1];
         return null;
-    }
-
-    static void CopyDirectory(string source, string destination)
-    {
-        Directory.CreateDirectory(destination);
-        foreach (string file in Directory.GetFiles(source))
-            File.Copy(file, Path.Combine(destination, Path.GetFileName(file)), true);
-        foreach (string directory in Directory.GetDirectories(source))
-            CopyDirectory(directory, Path.Combine(destination, Path.GetFileName(directory)));
     }
 
     static void Run(string executable, string arguments)
