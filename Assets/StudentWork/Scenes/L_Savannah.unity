@@ -881,6 +881,7 @@ MonoBehaviour:
   leanThreshold: 0.35
   leanRearm: 0.15
   handThreshold: 0.5
+  groupConfirm: 1
   menuFadeSeconds: 0.6
   cameraSwingSeconds: 3
   swingRise: 18
@@ -12297,6 +12298,53 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1223903488}
   m_Mesh: {fileID: 4300000, guid: a807da386b342654ca25eb98dc034e17, type: 2}
+--- !u!1 &1225780997
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1225780999}
+  - component: {fileID: 1225780998}
+  m_Layer: 0
+  m_Name: Quality Mode
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1225780998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225780997}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87e51bbf092954450b119b9df4fc7b33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QualityModeSwitch
+  preferredLevel: Laptop
+  alternateLevel: PC
+  toggleKey: 101
+--- !u!4 &1225780999
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225780997}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1239873848
 GameObject:
   m_ObjectHideFlags: 0
@@ -12609,6 +12657,7 @@ MonoBehaviour:
   actionFadeSeconds: 0.35
   actionStartSpeed: 0.05
   eatWhileMoving: 1
+  trumpetWhileMoving: 1
   eatBodyBlendSeconds: 0.3
 --- !u!114 &1253019513
 MonoBehaviour:
@@ -13256,6 +13305,7 @@ GameObject:
   - component: {fileID: 1335998381}
   - component: {fileID: 1335998382}
   - component: {fileID: 1335998388}
+  - component: {fileID: 1335998389}
   m_Layer: 0
   m_Name: DigiPhant Camera Input
   m_TagString: Untagged
@@ -13595,6 +13645,24 @@ MonoBehaviour:
   closeThreshold: 0.25
   holdSeconds: 0.25
   logActions: 1
+--- !u!114 &1335998389
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335998380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50cd77ac5a3c34a13b9047c97a9190bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ElephantPerformerRoles
+  controller: {fileID: 1335998384}
+  locomotion: {fileID: 1335998381}
+  gestures: {fileID: 1335998382}
+  movePerformer: 1
+  steerPerformer: 2
+  actionPerformer: 3
 --- !u!1 &1345546835
 GameObject:
   m_ObjectHideFlags: 0
@@ -20625,3 +20693,4 @@ SceneRoots:
   - {fileID: 814322410}
   - {fileID: 1039032521}
   - {fileID: 695901101}
+  - {fileID: 1225780999}

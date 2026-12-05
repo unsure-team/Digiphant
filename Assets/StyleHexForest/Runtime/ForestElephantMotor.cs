@@ -114,6 +114,9 @@ public sealed class ForestElephantMotor : MonoBehaviour
     [Min(0f)] public float actionStartSpeed = 0.05f;
     [Tooltip("Eat without stopping: while walking or turning, the legs keep walking and only the neck, head and trunk eat.")]
     public bool eatWhileMoving = true;
+    [Tooltip("Trumpet without stopping: while walking or turning, the legs keep walking and only the neck, head and trunk " +
+             "trumpet. Standing still, the whole body trumpets as before.")]
+    public bool trumpetWhileMoving = false;
     [Tooltip("Seconds to blend eating between the whole body (standing) and the neck, head and trunk (moving).")]
     [Min(0.01f)] public float eatBodyBlendSeconds = 0.3f;
 
@@ -191,6 +194,8 @@ public sealed class ForestElephantMotor : MonoBehaviour
     private float eatMoving;
     private AnimationLayerMixerPlayable layerMixer;
     private AnimationClipPlayable upperEatPlayable;
+    private AnimationClipPlayable upperTrumpetPlayable;
+    private AnimationMixerPlayable upperMixer; // eat and trumpet clips for the neck/head/trunk layer
     private bool wasHoldingMove;
     private float obstacleTurnRate;
     private float obstacleSide;
@@ -549,7 +554,8 @@ public sealed class ForestElephantMotor : MonoBehaviour
         }
     }
 
-    private bool AllowsMovement(ElephantAction a) => a == ElephantAction.Eat && eatWhileMoving;
+    private bool AllowsMovement(ElephantAction a) =>
+        (a == ElephantAction.Eat && eatWhileMoving) || (a == ElephantAction.Trumpet && trumpetWhileMoving);
 
     private float CurrentMaxTurn()
     {
@@ -654,17 +660,28 @@ public sealed class ForestElephantMotor : MonoBehaviour
         rootMixer.SetInputWeight(0, 1f);
         rootMixer.SetInputWeight(1, 0f);
 
-        // Layer 1 overrides only the neck, head and trunk with the eat clip, for eating on the move.
+        // Layer 1 overrides only the neck, head and trunk with the eat or trumpet clip, for acting on the move.
         layerMixer = AnimationLayerMixerPlayable.Create(animationGraph, 2);
         animationGraph.Connect(rootMixer, 0, layerMixer, 0);
         layerMixer.SetInputWeight(0, 1f);
         layerMixer.SetInputWeight(1, 0f);
         AvatarMask upperMask = BuildUpperBodyMask(bones);
-        if (eatClip && upperMask)
+        if ((eatClip || trumpetClip) && upperMask)
         {
-            upperEatPlayable = AnimationClipPlayable.Create(animationGraph, eatClip);
-            upperEatPlayable.SetApplyFootIK(false);
-            animationGraph.Connect(upperEatPlayable, 0, layerMixer, 1);
+            upperMixer = AnimationMixerPlayable.Create(animationGraph, 2);
+            if (eatClip)
+            {
+                upperEatPlayable = AnimationClipPlayable.Create(animationGraph, eatClip);
+                upperEatPlayable.SetApplyFootIK(false);
+                animationGraph.Connect(upperEatPlayable, 0, upperMixer, 0);
+            }
+            if (trumpetClip)
+            {
+                upperTrumpetPlayable = AnimationClipPlayable.Create(animationGraph, trumpetClip);
+                upperTrumpetPlayable.SetApplyFootIK(false);
+                animationGraph.Connect(upperTrumpetPlayable, 0, upperMixer, 1);
+            }
+            animationGraph.Connect(upperMixer, 0, layerMixer, 1);
             layerMixer.SetLayerMaskFromAvatarMask(1, upperMask);
         }
         idleTime = gaitPhase = turnPhase = actionWeight = fullBodyWeight = upperBodyWeight = eatMoving = 0f;
@@ -791,27 +808,34 @@ public sealed class ForestElephantMotor : MonoBehaviour
         }
         actionWeight = Mathf.Clamp01(sum);
 
-        // While walking or turning, eating moves off the legs onto the neck, head and trunk.
+        // While walking or turning, eating (and trumpeting, if allowed) moves off the legs onto the neck, head and trunk.
         float moving = Mathf.Clamp01(Mathf.Max(Mathf.Abs(speed) / Mathf.Max(0.01f, walkSpeed * 0.5f),
             Mathf.Abs(yawRate) / Mathf.Max(1f, inPlaceTurnSpeed * 0.5f)));
-        if (!upperEatPlayable.IsValid() || !eatWhileMoving) moving = 0f;
+        if (!upperMixer.IsValid() || !(eatWhileMoving || trumpetWhileMoving)) moving = 0f;
         eatMoving = Mathf.Lerp(eatMoving, moving, Smoothing(eatBodyBlendSeconds, dt));
-        float eatFull = actionWeights[EatSlot] * (1f - eatMoving);
-        float fullSum = sum - actionWeights[EatSlot] + eatFull;
+        float eatSplit = eatWhileMoving && upperEatPlayable.IsValid() ? eatMoving : 0f;
+        float trumpetSplit = trumpetWhileMoving && upperTrumpetPlayable.IsValid() ? eatMoving : 0f;
+        float eatFull = actionWeights[EatSlot] * (1f - eatSplit);
+        float trumpetFull = actionWeights[TrumpetSlot] * (1f - trumpetSplit);
+        float fullSum = sum - actionWeights[EatSlot] - actionWeights[TrumpetSlot] + eatFull + trumpetFull;
         fullBodyWeight = Mathf.Clamp01(fullSum);
-        upperBodyWeight = upperEatPlayable.IsValid() ? actionWeights[EatSlot] * eatMoving : 0f;
+        float upperEat = actionWeights[EatSlot] * eatSplit, upperTrumpet = actionWeights[TrumpetSlot] * trumpetSplit;
+        upperBodyWeight = Mathf.Clamp01(upperEat + upperTrumpet);
         for (int i = 0; i < ActionSlotCount; i++)
         {
             if (!actionClips[i]) continue;
             actionPlayables[i].SetTime(actionTimes[i]);
-            float w = i == EatSlot ? eatFull : actionWeights[i];
+            float w = i == EatSlot ? eatFull : i == TrumpetSlot ? trumpetFull : actionWeights[i];
             actionMixer.SetInputWeight(i, fullSum > 0.0001f ? w / fullSum : 0f);
         }
         rootMixer.SetInputWeight(0, 1f - fullBodyWeight);
         rootMixer.SetInputWeight(1, fullBodyWeight);
-        if (upperEatPlayable.IsValid())
+        if (upperMixer.IsValid())
         {
-            upperEatPlayable.SetTime(actionTimes[EatSlot]);
+            if (upperEatPlayable.IsValid()) upperEatPlayable.SetTime(actionTimes[EatSlot]);
+            if (upperTrumpetPlayable.IsValid()) upperTrumpetPlayable.SetTime(actionTimes[TrumpetSlot]);
+            upperMixer.SetInputWeight(0, upperBodyWeight > 0.0001f ? upperEat / upperBodyWeight : 0f);
+            upperMixer.SetInputWeight(1, upperBodyWeight > 0.0001f ? upperTrumpet / upperBodyWeight : 0f);
             layerMixer.SetInputWeight(1, upperBodyWeight);
         }
     }

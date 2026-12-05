@@ -48,6 +48,13 @@ public sealed class ElephantGestureActions : MonoBehaviour
     public Gesture Current { get; private set; }
     /// <summary>True while the right hand is up: walking should pause.</summary>
     public bool SuppressWalking { get; private set; }
+    /// <summary>
+    /// True while the gesture being held would play its action right here (eat with food in reach, drink at the
+    /// water). A group pauses walking only then, so the same hands elsewhere do not stop the elephant.
+    /// </summary>
+    public bool ActionAvailableHere =>
+        Current != Gesture.None && AllowedHere(Current == Gesture.BothHands ? bothHandsAction : rightHandAction)
+        && (Current == Gesture.BothHands ? bothHandsAction : rightHandAction) != ElephantAction.None;
     /// <summary>The action played by the last gesture, or None.</summary>
     public ElephantAction LastAction { get; private set; }
 

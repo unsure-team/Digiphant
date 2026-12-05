@@ -6,25 +6,101 @@ import json
 import math
 from pathlib import Path
 import socket
+import sys
 import time
 
 FEATURES = ('LeftHandHeight', 'RightHandHeight', 'LeftFootLift', 'RightFootLift', 'Lean', 'ArmSpread')
 MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task'
 FACE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task'
 
+BUILTIN_CAMERA_TYPE = 'AVCaptureDeviceTypeBuiltInWideAngleCamera'
+
+
+def camera_choice(value):
+    """--camera accepts 'auto' or a camera number from 0 to 8."""
+    if value == 'auto':
+        return value
+    try:
+        index = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("use 'auto' or a camera number") from None
+    if not 0 <= index <= 8:
+        raise argparse.ArgumentTypeError('camera number must be between 0 and 8')
+    return index
+
+
+def builtin_camera_index(devices):
+    """Position of the Mac's built-in camera in OpenCV's numbering, or None.
+
+    devices are (uniqueID, deviceType, name) tuples from AVFoundation. OpenCV numbers AVFoundation cameras
+    in uniqueID order, so an iPhone (Continuity Camera) or USB camera can come before the built-in one."""
+    ordered = sorted(devices, key=lambda device: device[0])
+    return next((i for i, device in enumerate(ordered) if device[1] == BUILTIN_CAMERA_TYPE), None)
+
+
+def mac_cameras():
+    """(uniqueID, deviceType, name) for each camera, listed the way OpenCV lists them. Needs no camera access."""
+    import ctypes
+    import ctypes.util
+    objc = ctypes.cdll.LoadLibrary(ctypes.util.find_library('objc'))
+    ctypes.cdll.LoadLibrary('/System/Library/Frameworks/AVFoundation.framework/AVFoundation')
+    objc.objc_getClass.restype = objc.sel_registerName.restype = ctypes.c_void_p
+    objc.objc_getClass.argtypes = objc.sel_registerName.argtypes = [ctypes.c_char_p]
+    message = ctypes.cast(objc.objc_msgSend, ctypes.c_void_p).value
+
+    def send(target, selector, *args, restype=ctypes.c_void_p, argtypes=()):
+        function = ctypes.CFUNCTYPE(restype, ctypes.c_void_p, ctypes.c_void_p, *argtypes)(message)
+        return function(target, objc.sel_registerName(selector.encode()), *args)
+
+    def text(target, selector):
+        value = send(target, selector)
+        return send(value, 'UTF8String', restype=ctypes.c_char_p).decode() if value else ''
+
+    pool = send(send(objc.objc_getClass(b'NSAutoreleasePool'), 'alloc'), 'init')
+    try:
+        device_class = objc.objc_getClass(b'AVCaptureDevice')
+        devices = []
+        for media_type in ('vide', 'muxx'):  # AVMediaTypeVideo and AVMediaTypeMuxed, as in OpenCV
+            name = send(objc.objc_getClass(b'NSString'), 'stringWithUTF8String:', media_type.encode(),
+                        argtypes=(ctypes.c_char_p,))
+            found = send(device_class, 'devicesWithMediaType:', name, argtypes=(ctypes.c_void_p,))
+            for i in range(send(found, 'count', restype=ctypes.c_ulong)):
+                device = send(found, 'objectAtIndex:', i, argtypes=(ctypes.c_ulong,))
+                devices.append((text(device, 'uniqueID'), text(device, 'deviceType'), text(device, 'localizedName')))
+        return devices
+    finally:
+        send(pool, 'drain')
+
+
+def resolve_camera(choice):
+    """'auto' picks the Mac's built-in camera, even when an iPhone is offered as Continuity Camera."""
+    if choice != 'auto':
+        return choice
+    if sys.platform != 'darwin':
+        return 0
+    try:
+        devices = mac_cameras()
+    except Exception as error:  # an unexpected AVFoundation answer must not stop tracking
+        print(f'Camera list unavailable ({error}); using camera 0.', flush=True)
+        return 0
+    index = builtin_camera_index(devices)
+    if index is None:
+        print('No built-in camera found; using camera 0.', flush=True)
+        return 0
+    name = sorted(devices)[index][2]
+    print(f'Using the built-in camera: {name} (camera {index}).', flush=True)
+    return index
+
 
 def mouth_open(result):
-    """jawOpen blendshape (0 closed .. 1 wide open) of the largest face in a FaceLandmarker result, or None."""
-    best, best_size = None, -1.0
-    for index, landmarks in enumerate(result.face_landmarks or []):
-        if index >= len(result.face_blendshapes or []):
-            break
-        xs = [p.x for p in landmarks]
-        ys = [p.y for p in landmarks]
-        size = (max(xs) - min(xs)) * (max(ys) - min(ys))
-        jaw = next((c.score for c in result.face_blendshapes[index] if c.category_name == 'jawOpen'), None)
-        if jaw is not None and math.isfinite(jaw) and size > best_size:
-            best, best_size = max(0.0, min(1.0, float(jaw))), size
+    """Widest mouth opening (jawOpen blendshape, 0 closed .. 1 wide open) among the faces in a FaceLandmarker
+    result, or None without a face. Any performer opening their mouth counts."""
+    best = None
+    for shapes in result.face_blendshapes or []:
+        jaw = next((c.score for c in shapes if c.category_name == 'jawOpen'), None)
+        if jaw is not None and math.isfinite(jaw):
+            jaw = max(0.0, min(1.0, float(jaw)))
+            best = jaw if best is None else max(best, jaw)
     return best
 
 
@@ -139,7 +215,8 @@ def main():
     parser.add_argument('--people', type=int, choices=(1, 2, 3, 4), default=3)
     parser.add_argument('--no-window', action='store_true', help='Preview is displayed inside Unity instead')
     parser.add_argument('--upper-body-only', action='store_true', help='Use shoulders and hands; feet and hips may be out of frame')
-    parser.add_argument('--camera', type=int, default=0)
+    parser.add_argument('--camera', type=camera_choice, default='auto',
+                        help="Camera number, or 'auto' for the Mac's built-in camera (default)")
     parser.add_argument('--port', type=int, default=5055)
     parser.add_argument('--model', type=Path, default=Path(__file__).parent / 'pose_landmarker_full.task')
     parser.add_argument('--download-model', action='store_true', help='Download the official models if missing')
@@ -180,10 +257,10 @@ def main():
         min_tracking_confidence=.5)
     face_options = vision.FaceLandmarkerOptions(
         base_options=python.BaseOptions(model_asset_path=str(args.face_model)),
-        running_mode=vision.RunningMode.VIDEO, num_faces=1,
+        running_mode=vision.RunningMode.VIDEO, num_faces=4,
         output_face_blendshapes=True) if use_face else None
     tracker = PerformerTracker(args.people)
-    camera = cv2.VideoCapture(args.camera)
+    camera = cv2.VideoCapture(resolve_camera(args.camera))
     if not camera.isOpened():
         raise SystemExit('Camera could not open. Check permissions or try --camera 1.')
     sender = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

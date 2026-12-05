@@ -1,6 +1,8 @@
 import unittest
 from types import SimpleNamespace
-from bridge import PerformerTracker, extract_features, mouth_open, requested_count
+import argparse
+from bridge import (PerformerTracker, builtin_camera_index, camera_choice, extract_features, mouth_open,
+                    requested_count)
 
 
 class TrackingTests(unittest.TestCase):
@@ -78,23 +80,44 @@ class TrackingTests(unittest.TestCase):
 
 
 class MouthOpenTest(unittest.TestCase):
-    """mouth_open picks the largest face's jawOpen blendshape and clamps it."""
+    """mouth_open takes the widest jawOpen among all faces (anyone can trumpet) and clamps it."""
     @staticmethod
-    def _face(x0, x1, jaw):
-        point = lambda x, y: SimpleNamespace(x=x, y=y)
-        landmarks = [point(x0, .2), point(x1, .2 + (x1 - x0))]
-        shapes = [SimpleNamespace(category_name='mouthSmileLeft', score=.9),
-                  SimpleNamespace(category_name='jawOpen', score=jaw)]
-        return landmarks, shapes
+    def _shapes(jaw):
+        return [SimpleNamespace(category_name='mouthSmileLeft', score=.9),
+                SimpleNamespace(category_name='jawOpen', score=jaw)]
 
-    def test_largest_face_and_clamp(self):
-        small, small_shapes = self._face(.1, .15, .9)
-        big, big_shapes = self._face(.4, .7, 1.4)
-        result = SimpleNamespace(face_landmarks=[small, big], face_blendshapes=[small_shapes, big_shapes])
+    def test_widest_mouth_and_clamp(self):
+        result = SimpleNamespace(face_blendshapes=[self._shapes(.2), self._shapes(1.4), self._shapes(.6)])
         self.assertEqual(mouth_open(result), 1.0)
+        result = SimpleNamespace(face_blendshapes=[self._shapes(.2), self._shapes(.65)])
+        self.assertAlmostEqual(mouth_open(result), .65)
 
     def test_no_face(self):
         self.assertIsNone(mouth_open(SimpleNamespace(face_landmarks=[], face_blendshapes=[])))
+
+
+
+class CameraChoiceTest(unittest.TestCase):
+    BUILT_IN = ('6C707041-05AC-0011-0003-000000000001', 'AVCaptureDeviceTypeBuiltInWideAngleCamera', 'MacBook Air Camera')
+    IPHONE = ('2A3F9C10-0000-0000-0000-0000000000AA', 'AVCaptureDeviceTypeContinuityCamera', 'iPhone Camera')
+    USB = ('0x1420000046d0825', 'AVCaptureDeviceTypeExternal', 'USB Webcam')
+
+    def test_built_in_camera_is_found_after_an_iphone_in_opencv_order(self):
+        # OpenCV sorts by uniqueID, so the iPhone is camera 0 here and the Mac's camera is camera 1.
+        self.assertEqual(builtin_camera_index([self.BUILT_IN, self.IPHONE]), 1)
+        self.assertEqual(builtin_camera_index([self.IPHONE, self.USB, self.BUILT_IN]), 2)
+
+    def test_built_in_camera_alone_and_missing(self):
+        self.assertEqual(builtin_camera_index([self.BUILT_IN]), 0)
+        self.assertIsNone(builtin_camera_index([self.IPHONE, self.USB]))
+        self.assertIsNone(builtin_camera_index([]))
+
+    def test_camera_argument(self):
+        self.assertEqual(camera_choice('auto'), 'auto')
+        self.assertEqual(camera_choice('2'), 2)
+        for bad in ('9', '-1', 'iphone'):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                camera_choice(bad)
 
 
 if __name__ == '__main__':

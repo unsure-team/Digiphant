@@ -12,6 +12,9 @@ namespace DigiPhant
     {
         public bool autoStartBridge = true;
         [Range(0, 8)] public int cameraIndex;
+        [Tooltip("Standalone macOS build: use the Mac's built-in camera, not an iPhone (Continuity Camera). " +
+                 "Turn off to use Camera Index instead.")]
+        public bool useBuiltInMacCamera = true;
         public bool showPreview = true;
         public string Status { get; private set; } = "Starting camera...";
         public bool HasLiveFrame => texture != null && Time.realtimeSinceStartup - lastFrame < 2;
@@ -93,19 +96,44 @@ namespace DigiPhant
         }
         void LaunchBridge()
         {
+#if UNITY_EDITOR || UNITY_STANDALONE_OSX
 #if UNITY_EDITOR
             string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../DigiPhantStarter/Tracking"));
             string executable = Path.Combine(folder, Application.platform == RuntimePlatform.WindowsEditor
                 ? ".venv/Scripts/python.exe" : ".venv/bin/python");
             if (!File.Exists(executable) || !File.Exists(Path.Combine(folder, "pose_landmarker_full.task")))
             { Status = "Camera setup needed: follow DigiPhantStarter/README.md section 3."; return; }
+#else
+            // The standalone build copies a PyInstaller bundle into DigiPhant.app/Contents/Resources.
+            // It contains Python, MediaPipe, OpenCV and the tracking models, so players do not
+            // need Unity, Homebrew or a separate Python installation.
+            // On a macOS player Application.dataPath is DigiPhant.app/Contents.
+            string folder = Path.GetFullPath(Path.Combine(
+                Application.dataPath, "Resources/DigiPhantTracking/DigiPhantBridge"));
+            string executable = Path.Combine(folder, "DigiPhantBridge");
+            if (!File.Exists(executable))
+            {
+                UnityEngine.Debug.LogWarning("DigiPhant camera bridge: helper not found at '" + executable +
+                    "' (Application.dataPath = '" + Application.dataPath + "').");
+                Status = "Camera helper is missing from this game build.";
+                return;
+            }
+#endif
             try
             {
                 lock (outputLock) bridgeOutput = "";
-                // WorkingDirectory makes all arguments fixed filenames or validated integers.
+                // WorkingDirectory makes all arguments fixed filenames, fixed words or validated integers.
+                string camera = Mathf.Clamp(cameraIndex, 0, 8).ToString();
+#if UNITY_EDITOR
+                const string scriptArgs = "-u bridge.py "; // venv Python runs the bridge script
+#else
+                const string scriptArgs = "";              // the PyInstaller helper is the bridge itself
+                // The helper finds the built-in camera by name, because an iPhone can take camera 0.
+                if (useBuiltInMacCamera) camera = "auto";
+#endif
                 var info = new ProcessStartInfo(executable,
-                    "-u bridge.py --no-window --people " + controller.performerCount +
-                    " --camera " + Mathf.Clamp(cameraIndex, 0, 8) + " --port " + controller.port)
+                    scriptArgs + "--no-window --people " + controller.performerCount +
+                    " --camera " + camera + " --port " + controller.port)
                 {
                     WorkingDirectory = folder, UseShellExecute = false, CreateNoWindow = true,
                     RedirectStandardOutput = true, RedirectStandardError = true
@@ -124,7 +152,7 @@ namespace DigiPhant
                 Status = "Camera launch failed: " + e.Message;
             }
 #else
-            Status = "Start the camera bridge on this computer.";
+            Status = "Automatic camera tracking is not packaged for this platform.";
 #endif
         }
         void CaptureOutput(object sender, DataReceivedEventArgs args)
