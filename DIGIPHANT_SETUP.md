@@ -6,7 +6,7 @@ Performance scene: `Assets/StudentWork/Scenes/Meadow Summer.unity`.
 
 - Git and Git LFS, Unity Hub, and Unity **6000.6.10f1**.
 - Python **3.12**, a camera, and three performers.
-- Internet access for the first installation. The repository must be accessible to the person cloning it.
+- Internet access for the first installation.
 
 Keep the supplied `Packages` and `ProjectSettings`. Unity resolves the project packages, including URP **17.6.0** and Input System **1.20.1**. The Python setup installs `mediapipe==0.10.35` and `opencv-contrib-python==4.14.0.94` from the pinned starter requirements.
 
