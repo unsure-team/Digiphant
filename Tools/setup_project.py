@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Install the pinned DigiPhant tracking tools and local Python environment.
 
-Unity assets are included in the team repository (large binaries use Git LFS).
-This script downloads the instructor starter for its tracking code and pose model,
-verifies the supplied Elephant assets, and can restore missing asset bundles.
+Restore the elephant FBX files and textures used by Meadow Summer before opening
+Unity. Their original .meta files stay in the team repository. The pinned starter
+also supplies the tracking code, Python requirements and MediaPipe pose model.
 Run with Python 3.12 or 3.14, or select that interpreter with --python.
 Use --assets-only to download/check assets and the model without Python packages.
 Use --verify-only to check an existing setup without changing files.
-Close Unity before restoring missing assets to avoid conflicting metadata.
+Close Unity before restoring missing assets.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -67,8 +67,11 @@ def ensure_starter(root: Path, lock: dict, verify_only: bool) -> Path:
             checkout = Path(temporary) / "checkout"
             # Keep checksum-covered text bytes identical on Windows as well.
             run("git", "clone", "--config", "core.autocrlf=false", "--config", "core.eol=lf",
-                "--no-checkout", "--depth", "1", lock["repository"], checkout)
+                "--no-checkout", "--filter=blob:none", "--depth", "1", lock["repository"], checkout)
             run("git", "-C", checkout, "fetch", "--depth", "1", "origin", lock["commit"])
+            run("git", "-C", checkout, "sparse-checkout", "set", "--no-cone",
+                "/.gitignore", "/asset-checksums.json", "/Tracking/",
+                *("/" + name for name in lock["restore_files"]))
             run("git", "-C", checkout, "checkout", "--detach", lock["commit"])
             if starter.exists():
                 raise SetupError(f"{starter} appeared during download; inspect it before retrying.")
@@ -96,67 +99,50 @@ def ensure_starter(root: Path, lock: dict, verify_only: bool) -> Path:
     return starter
 
 
-def verify_source(starter: Path, lock: dict) -> None:
+def verify_source(starter: Path, lock: dict) -> dict[str, str]:
     manifest_path = starter / "asset-checksums.json"
     verify_hash(manifest_path, lock["asset_manifest_sha256"])
     verify_hash(starter / "Tracking/requirements.txt", lock["requirements_sha256"])
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    for name, expected in manifest.items():
-        relative = PurePosixPath(name)
-        if relative.is_absolute() or ".." in relative.parts:
-            raise SetupError(f"Invalid path in asset manifest: {name}")
-        verify_hash(starter / relative, expected)
     verify_hash(starter / lock["model"]["path"], lock["model"]["sha256"])
-    print(f"Verified {len(manifest)} starter asset/model checksums.", flush=True)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for name in lock["restore_files"]:
+        if name not in manifest or name + ".meta" not in manifest:
+            raise SetupError(f"Unknown asset in starter-lock.json: {name}")
+        verify_hash(starter / name, manifest[name])
+    return manifest
 
 
-def verify_vendor(source: Path, destination: Path) -> None:
-    for original in source.rglob("*"):
-        if original.is_file():
-            verify_hash(destination / original.relative_to(source), sha256(original))
-    verify_hash(destination.with_suffix(".meta"), sha256(source.with_suffix(".meta")))
-
-
-def restore_assets(root: Path, starter: Path, lock: dict, verify_only: bool) -> None:
+def restore_assets(root: Path, starter: Path, lock: dict, manifest: dict[str, str],
+                   verify_only: bool) -> None:
     missing = []
-    # Inspect every destination before copying anything. Existing team work is kept.
-    for name in lock["import_directories"]:
-        source, destination = starter / name, root / "Assets" / name
-        meta = destination.with_suffix(".meta")
-        if not source.is_dir() or not source.with_suffix(".meta").is_file():
-            raise SetupError(f"Incomplete source asset bundle: {source}")
-        if not destination.exists() and not meta.exists():
-            if verify_only:
-                raise SetupError(f"Missing imported bundle: {destination}")
-            missing.append(name)
-        elif not destination.is_dir() or not meta.is_file():
-            raise SetupError(
-                f"Incomplete existing import: {destination} and its .meta must both exist. "
-                "Inspect it manually; no existing files were replaced."
-            )
-        elif name == "Elephant":
-            verify_vendor(source, destination)
-            print("Verified existing Elephant assets; kept them unchanged.", flush=True)
+    for name in lock["restore_files"]:
+        destination = root / "Assets" / name
+        verify_hash(root / "Assets" / (name + ".meta"), manifest[name + ".meta"])
+        if destination.exists() or destination.is_symlink():
+            verify_hash(destination, manifest[name])
         else:
-            print(f"Preserved existing Assets/{name}, including any team adaptations.", flush=True)
+            missing.append(name)
 
+    if verify_only and missing:
+        raise SetupError(f"Missing {len(missing)} required asset(s), including {missing[0]}. "
+                         "Run setup without --verify-only to restore them.")
     if missing and (root / "Temp/UnityLockfile").exists():
-        raise SetupError("Close Unity before importing missing assets, then run setup again.")
-    for name in missing:
-        source, destination = starter / name, root / "Assets" / name
-        # Prepare the complete bundle outside Assets, away from Unity's importer.
+        raise SetupError("Close Unity before restoring missing assets, then run setup again.")
+    if missing:
+        # Publish complete files only. A retry skips anything already installed.
         with tempfile.TemporaryDirectory(prefix=".digiphant-import-", dir=root) as temporary:
-            staged = Path(temporary) / name
-            shutil.copytree(source, staged)
-            shutil.copy2(source.with_suffix(".meta"), staged.with_suffix(".meta"))
-            verify_vendor(source, staged)
-            if destination.exists() or destination.with_suffix(".meta").exists():
-                raise SetupError(f"{destination} appeared during setup; inspect it before retrying.")
-            with destination.with_suffix(".meta").open("xb") as target:
-                target.write(staged.with_suffix(".meta").read_bytes())
-            staged.rename(destination)
-        verify_vendor(source, destination)
-        print(f"Restored Assets/{name} with original metadata.", flush=True)
+            for name in missing:
+                staged = Path(temporary) / Path(name).name
+                shutil.copyfile(starter / name, staged)
+                verify_hash(staged, manifest[name])
+                destination = root / "Assets" / name
+                try:
+                    os.link(staged, destination)
+                except FileExistsError:
+                    verify_hash(destination, manifest[name])
+                staged.unlink()
+    print(f"Verified {len(lock['restore_files'])} Meadow Summer assets and their original metadata "
+          f"({len(missing)} restored).", flush=True)
 
 
 def interpreter_info(executable: str) -> dict:
@@ -217,11 +203,11 @@ def main() -> int:
             if not (root / name).is_dir():
                 raise SetupError(f"Not a Unity project root: {root} (missing {name})")
         lock = json.loads((root / "starter-lock.json").read_text(encoding="utf-8"))
-        if lock["schema_version"] != 1:
+        if lock["schema_version"] != 2:
             raise SetupError("Unsupported starter-lock.json schema version.")
         starter = ensure_starter(root, lock, args.verify_only)
-        verify_source(starter, lock)
-        restore_assets(root, starter, lock, args.verify_only)
+        manifest = verify_source(starter, lock)
+        restore_assets(root, starter, lock, manifest, args.verify_only)
         if not args.assets_only:
             setup_python(starter, lock, args.python, args.verify_only)
             print("Assets, model and Python environment verified.")

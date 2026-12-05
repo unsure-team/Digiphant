@@ -151,5 +151,10 @@ Desktop.ini
 __pycache__/
 *.py[cod]
 
-# Local instructor checkout used to install MediaPipe; shared Unity assets are tracked
+# Pinned instructor checkout, including the pose model and local Python environment
 /DigiPhantStarter/
+
+# Supplied elephant binaries restored before opening Unity. Track their .meta files.
+/Assets/Elephant/Animations/**/*.fbx
+/Assets/Elephant/Textures/Elephant_D.png
+/Assets/Elephant/Textures/Elephant_N.png

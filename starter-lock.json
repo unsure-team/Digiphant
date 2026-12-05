@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "repository": "https://github.com/kommanderpi/studentstarter.git",
   "commit": "4e6dab5271c618d1c0bfb2022c41c0d37cd8d69f",
   "directory": "DigiPhantStarter",
@@ -14,5 +14,25 @@
     "path": "Tracking/pose_landmarker_full.task",
     "sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad"
   },
-  "import_directories": ["Elephant", "DigiPhant", "SavannahCourse"]
+  "restore_files": [
+    "Elephant/Animations/In-place/elephant@backward.fbx",
+    "Elephant/Animations/In-place/elephant@run.fbx",
+    "Elephant/Animations/In-place/elephant@runleft.fbx",
+    "Elephant/Animations/In-place/elephant@runright.fbx",
+    "Elephant/Animations/In-place/elephant@walk.fbx",
+    "Elephant/Animations/In-place/elephant@walkleft.fbx",
+    "Elephant/Animations/In-place/elephant@walkright.fbx",
+    "Elephant/Animations/elephant@attack.fbx",
+    "Elephant/Animations/elephant@drink.fbx",
+    "Elephant/Animations/elephant@eat.fbx",
+    "Elephant/Animations/elephant@getup.fbx",
+    "Elephant/Animations/elephant@idle.fbx",
+    "Elephant/Animations/elephant@lay.fbx",
+    "Elephant/Animations/elephant@sleep.fbx",
+    "Elephant/Animations/elephant@trumpet.fbx",
+    "Elephant/Animations/elephant@turnleft.fbx",
+    "Elephant/Animations/elephant@turnright.fbx",
+    "Elephant/Textures/Elephant_D.png",
+    "Elephant/Textures/Elephant_N.png"
+  ]
 }
