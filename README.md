@@ -2,7 +2,7 @@
 
 - **Team:** Unsure
 - **Members:** Zai Chen, Yixin Deng, Hui Liu
-- **Demo video:** Link to be added.
+- **Demo video:** [Open the demo video folder on Google Drive](https://drive.google.com/drive/folders/1qAcGVPCauhHg67ZFzneLxmXj0plssQsz?usp=drive_link)
 - **Performance scene:** [`Assets/StudentWork/Scenes/Meadow Summer.unity`](Assets/StudentWork/Scenes/Meadow%20Summer.unity)
 - **Setup:** [Installation and controls](DIGIPHANT_SETUP.md)
 
